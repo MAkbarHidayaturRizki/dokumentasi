@@ -1,0 +1,3651 @@
+Quick Start
+This guide walks you through creating your first Lua script for GTPS Cloud, from uploading to testing.
+
+1. Creating Your First Script
+Where to Put Your Scripts
+Upload your Lua scripts in the Lua tab in your server panel. Scripts are loaded automatically when the server starts.
+
+###File Naming Rules
+
+✅ Use alphanumeric characters: my_script.lua, event-handler.lua
+✅ Underscores _ and hyphens - are allowed
+❌ No spaces or special characters: my script.lua, event@handler.lua
+ℹ️
+Example Files
+welcome_message.lua
+custom-commands.lua
+anti_cheat.lua
+event_handler.lua
+2. Your First Script: Welcome Message
+Create a new file called welcome.lua and add this code:
+
+-- Welcome message script
+print("Welcome script loaded!")
+ 
+onPlayerLoginCallback(function(player)
+    player:onConsoleMessage("`2Welcome to the server, " .. player:getName() .. "!``")
+end)
+What this does:
+
+Prints to server console when script loads
+Shows a console message when player logs in
+3. Testing Your Script
+Upload & Load
+Upload your script in the Lua tab in the panel
+Use the /rs command in-game to reload
+Reloading Scripts
+Use the /rs command in-game to reload all Lua scripts without restarting:
+
+/rs
+✅
+Rapid Development
+This is perfect for rapid development and testing - no server restart needed!
+
+Debugging with Print
+Use print() to output debug information to your server console:
+
+print("Script loaded successfully")
+print("Player name:", player:getName())
+print("Current gems:", player:getGems())
+4. Adding a Custom Command
+Let’s create a command that gives players gems:
+
+-- gems_command.lua
+onPlayerCommandCallback(function(world, player, fullCommand)
+    if fullCommand == "gems" then
+        player:addGems(100)
+        player:onConsoleMessage("`2You received 100 gems!``")
+        return true -- Command handled
+    end
+    
+    return false -- Let other scripts handle it
+end)
+Usage: Type /gems in-game to receive 100 gems.
+
+⚠️
+Return Values
+Return true when your script handles the command, false otherwise. This allows multiple scripts to check commands without conflicts.
+
+5. Working with Dialogs
+Dialogs are the UI windows in Growtopia. Here’s an example:
+
+local convertCommand = {
+    command = "cv",
+    roleRequired = Roles.ROLE_DEFAULT,
+    description = "Open Convert Menu"
+}
+ 
+registerLuaCommand(convertCommand)
+ 
+local function showConvertDialog(player)
+    local dialog = "set_default_color|\n"
+    dialog = dialog .. "set_bg_color|20,20,40,255|\n"
+    dialog = dialog .. "add_spacer|small|\n"
+    dialog = dialog .. "add_label_with_icon|big|`wLock Converter Menu  |left|7070|\n"
+    dialog = dialog .. "add_custom_break|\n"
+    dialog = dialog .. "add_spacer|small|\n"
+    dialog = dialog .. "add_smalltext|`w--------------------------------------------------------------|\n"
+    dialog = dialog .. "add_label_with_icon|small|`w" .. player:getItemAmount(WORLD_LOCK_ID) .. "|left|" .. WORLD_LOCK_ID .. "|\n"
+    dialog = dialog .. "add_label_with_icon|small|`w" .. player:getItemAmount(DIAMOND_LOCK_ID) .. "|left|" .. DIAMOND_LOCK_ID .. "|\n"
+    dialog = dialog .. "add_label_with_icon|small|`w" .. player:getItemAmount(BLUE_GEM_LOCK) .. "|left|" .. BLUE_GEM_LOCK .. "|\n"
+    dialog = dialog .. "add_label_with_icon|small|`w" .. player:getItemAmount(BLACK_GEM_LOCK) .. "|left|" .. BLACK_GEM_LOCK .. "|\n"
+    dialog = dialog .. "add_smalltext|`w--------------------------------------------------------------|\n"
+    dialog = dialog .. "add_custom_break|\n"
+    dialog = dialog .. "add_spacer|small|\n"
+    dialog = dialog .. "text_scaling_string|aaaaaaaaaaaaaaaaaa|\n"
+    dialog = dialog .. "add_button_with_icon|convert_dl|`wBlue Gem Lock|staticYellowFrame|7188|||left|\n"
+    dialog = dialog .. "add_button_with_icon|convert_bgl|`wBlack Gem Lock|staticYellowFrame|20628|||left|\n"
+    dialog = dialog .. "add_button_with_icon|break_bbgl|`wBreak|staticYellowFrame|20628|||left|\n"
+    dialog = dialog .. "add_custom_break|\n"
+    dialog = dialog .. "add_spacer|small|\n"
+    dialog = dialog .. "add_label_with_icon|small|`wQuick Chat|left|11230|\n"
+    dialog = dialog .. "add_custom_break|\n"
+    dialog = dialog .. "add_spacer|small|\n"
+    dialog = dialog .. "text_scaling_string|aaaaaaaaaaaaaaaaaa|\n"
+    dialog = dialog .. "add_button_with_icon|speak_bgl|`wShow BGL|staticYellowFrame|7670|||left|\n"
+    dialog = dialog .. "add_button_with_icon|speak_bbgl|`wShow BBGL|staticYellowFrame|7670|||left|\n"
+    dialog = dialog .. "add_button_with_icon|speak_cheer|`wCheer|staticYellowFrame|7670|||left|\n"
+    dialog = dialog .. "add_button_with_icon|speak_total_wl|`wTotal WL|staticYellowFrame|7670|||left|\n"
+    dialog = dialog .. "add_custom_break|\n"
+    dialog = dialog .. "add_spacer|small|\n"
+    dialog = dialog .. "end_dialog|show_convert_dialog|Close||\n"
+    player:onDialogRequest(dialog)
+end
+ 
+onPlayerCommandCallback(function(world, player, fullCommand)
+    local command, args = fullCommand:match("^(%S+)%s*(.*)")
+ 
+    if command == convertCommand.command then
+        showConvertDialog(player)
+        return true
+    end
+ 
+    return false
+end)
+For more dialog commands, see Dialog Syntax.
+
+6. Next Steps
+Now that you have the basics, explore these topics:
+
+Player Structure - Work with player data, inventory, currency
+World Structure - Manipulate worlds, tiles, and drops
+Callback Structure - All available event callbacks
+Event Tutorial - Create custom server events
+Server Structure - Server-wide functions and economy tracking
+Tips & Best Practices
+✅
+Do These
+Always test with /rs - No need to restart the server for script changes
+Use descriptive variable names - playerGems is better than g
+Comment your code - Help your future self understand what you wrote
+Return true/false correctly - In callbacks that handle commands/dialogs, return true when handled
+Check for nil - Always verify objects exist before using them:
+local world = player:getWorld()
+if world ~= nil then
+    -- Safe to use world
+end
+⚠️
+Avoid These
+Don’t forget to return in callbacks - Missing returns can cause issues
+Avoid infinite loops - They will freeze your server
+Never trust user input - Always validate and sanitize data
+Server Configuration
+While scripts don’t need configuration, you may need to set up:
+
+Server Configuration - In the panel under Configuration
+Role Manager - Create and manage custom roles
+Item & Resource Manager - Add custom items
+These are managed in your server panel.
+
+
+
+
+Event Tutorial
+This tutorial shows how to create a custom server event and expose a sidebar button players can interact with.
+
+1. Full Example (Reference)
+-- test event script
+print("(Loaded) test event script for GrowSoft")
+ 
+local lunarFestivalEventData = {
+    id = 21, -- Must be from the range of 21 to 255 and must be unique!
+    title = "`3Lunar Festival``",
+    description = "During Lunar Festival nothing happens!",
+    message = "`8It's time for the `4Lunar Festival!````"
+}
+ 
+local lunarFestivalSidebarButton = {
+    active = true,
+    buttonAction = "lunarfestivalmenu",
+    buttonTemplate = "BaseEventButton",
+    counter = 0,
+    counterMax = 0,
+    itemIdIcon = 13054,
+    name = "LunarFestival",
+    order = lunarFestivalEventData.id,
+    rcssClass = "daily_challenge",
+    text = "`#Lunar``"
+}
+ 
+registerLuaEvent(lunarFestivalEventData)
+addSidebarButton(json.encode(lunarFestivalSidebarButton))
+ 
+onEventChangedCallback(function(newEventID, oldEventID)
+    if lunarFestivalEventData.id == newEventID then
+        print(lunarFestivalEventData.title .. " Has started!")
+    elseif lunarFestivalEventData.id == oldEventID then
+        print(lunarFestivalEventData.title .. " Has ended!")
+    end
+end)
+ 
+onPlayerLoginCallback(function(player)
+    player:sendVariant({"OnEventButtonDataSet", lunarFestivalSidebarButton.name, (getCurrentServerEvent() == lunarFestivalEventData.id) and 1 or 0, json.encode(lunarFestivalSidebarButton)})
+end)
+ 
+onPlayerEnterWorldCallback(function(world, player)
+    player:sendVariant({"OnEventButtonDataSet", lunarFestivalSidebarButton.name, (getCurrentServerEvent() == lunarFestivalEventData.id) and 1 or 0, json.encode(lunarFestivalSidebarButton)})
+end)
+ 
+onPlayerActionCallback(function(world, player, data)
+    local action = data["action"]
+    if action == lunarFestivalSidebarButton.buttonAction then
+        if getCurrentServerEvent() == lunarFestivalEventData.id then
+            player:sendVariant({"OnTextOverlay", lunarFestivalEventData.title})
+        end
+        return true
+    end
+    return false
+end)
+2. Step-by-Step Breakdown
+2.1 Event Data Object
+local lunarFestivalEventData = {
+    id = 21,
+    title = "`3Lunar Festival``",
+    description = "During Lunar Festival nothing happens!",
+    message = "`8It's time for the `4Lunar Festival!````"
+}
+Field notes:
+
+id: Unique numeric identifier (range 21–255). Avoid collisions with other scripts.
+title: Display title; backticks and color codes are formatting tokens.
+description: Used for internal UI or future display panels (depends on client).
+message: Broadcast or contextual message text (optional usage depends on engine).
+2.2 Sidebar Button Definition
+local lunarFestivalSidebarButton = {
+    active = true,
+    buttonAction = "lunarfestivalmenu",
+    buttonTemplate = "BaseEventButton",
+    counter = 0,
+    counterMax = 0,
+    itemIdIcon = 13054,
+    name = "LunarFestival",
+    order = lunarFestivalEventData.id,
+    rcssClass = "daily_challenge",
+    text = "`#Lunar``"
+}
+Meaning of key fields:
+
+Key	Purpose
+active	Controls whether button is interactable/displayed.
+buttonAction	String sent when player clicks (matched in onPlayerActionCallback).
+buttonTemplate	Template skin / layout (engine-defined).
+counter / counterMax	Progress display (e.g., 3/10). Use both >0 to show a bar/counter.
+itemIdIcon	Item/icon ID used in UI (styling).
+name	Unique internal name for referencing button in update packets.
+order	Sorting priority (lower vs higher depends on implementation; here it mirrors event ID).
+rcssClass	Visual style class/category.
+text	Short label (color-coded).
+2.3 Registration
+registerLuaEvent(lunarFestivalEventData)
+addSidebarButton(json.encode(lunarFestivalSidebarButton))
+registerLuaEvent(table) expects a Lua table describing your event.
+addSidebarButton(jsonString) requires JSON-encoded button data (so we call json.encode).
+2.4 Lifecycle Callback
+onEventChangedCallback(function(newEventID, oldEventID)
+    if lunarFestivalEventData.id == newEventID then
+        print(lunarFestivalEventData.title .. " Has started!")
+    elseif lunarFestivalEventData.id == oldEventID then
+        print(lunarFestivalEventData.title .. " Has ended!")
+    end
+end)
+Use cases:
+
+Announce starts/ends.
+Initialize timers or spawn resources.
+Cleanup ephemeral state on end.
+2.5 Player Synchronization
+Both login and world entry ensure the player UI matches server state:
+
+player:sendVariant({"OnEventButtonDataSet",
+    lunarFestivalSidebarButton.name,
+    (getCurrentServerEvent() == lunarFestivalEventData.id) and 1 or 0,
+    json.encode(lunarFestivalSidebarButton)
+})
+Arguments explanation (positional):
+
+Packet type: "OnEventButtonDataSet"
+Button internal name
+Active flag (1 if this event is currently active, else 0)
+JSON string describing the button
+Call this:
+
+When player logs in
+When player changes worlds
+When button state changes (e.g. counter increment)
+2.6 Handling Player Actions
+onPlayerActionCallback(function(world, player, data)
+    local action = data["action"]
+    if action == lunarFestivalSidebarButton.buttonAction then
+        if getCurrentServerEvent() == lunarFestivalEventData.id then
+            player:sendVariant({"OnTextOverlay", lunarFestivalEventData.title})
+        end
+        return true
+    end
+    return false
+end)
+Flow:
+
+Extract action from incoming data.
+Match versus your buttonAction string.
+Optionally ensure your event is currently active (getCurrentServerEvent()).
+Respond (here: show overlay).
+Return:
+
+true if you consumed the action (prevents other handlers or default processing).
+false otherwise.
+3. Creating Your Own Event
+Below is a reusable skeleton. Replace markers.
+
+print("(Loaded) Custom Event Script")
+ 
+local EVENT_ID = 42  -- Choose unique number between 21 and 255
+local EVENT_KEY = "HarvestFestival"  -- Short internal key
+ 
+local eventData = {
+    id = EVENT_ID,
+    title = "`2Harvest Festival``",
+    description = "Collect harvest tokens during the festival!",
+    message = "`6The Harvest Festival has begun! Gather resources!``"
+}
+ 
+local sidebarButton = {
+    active = true,
+    buttonAction = "harvestmenu",
+    buttonTemplate = "BaseEventButton",
+    counter = 0,
+    counterMax = 100, -- show progress bar if desired
+    itemIdIcon = 1234,
+    name = EVENT_KEY,
+    order = EVENT_ID,
+    rcssClass = "seasonal_event",
+    text = "`#Harvest``"
+}
+ 
+registerLuaEvent(eventData)
+addSidebarButton(json.encode(sidebarButton))
+ 
+local function syncButton(player)
+    local isActive = (getCurrentServerEvent() == EVENT_ID) and 1 or 0
+    player:sendVariant({"OnEventButtonDataSet", sidebarButton.name, isActive, json.encode(sidebarButton)})
+end
+ 
+onEventChangedCallback(function(newID, oldID)
+    if newID == EVENT_ID then
+        print(eventData.title .. " started")
+        -- Optionally broadcast message or set counters
+    elseif oldID == EVENT_ID then
+        print(eventData.title .. " ended")
+        -- Cleanup / finalize / rewards
+    end
+end)
+ 
+onPlayerLoginCallback(function(player)
+    syncButton(player)
+end)
+ 
+onPlayerEnterWorldCallback(function(world, player)
+    syncButton(player)
+end)
+ 
+onPlayerActionCallback(function(world, player, data)
+    if data.action == sidebarButton.buttonAction then
+        if getCurrentServerEvent() == EVENT_ID then
+            player:sendVariant({"OnTextOverlay", eventData.title})
+            -- Open custom menu, show progress, etc.
+        else
+            player:sendVariant({"OnTextOverlay", "`4Event is not active.``"})
+        end
+        return true
+    end
+    return false
+end)
+4. Counters & Progress
+To update counter dynamically:
+
+sidebarButton.counter = sidebarButton.counter + 1
+player:sendVariant({"OnEventButtonDataSet", sidebarButton.name,
+    (getCurrentServerEvent() == EVENT_ID) and 1 or 0,
+    json.encode(sidebarButton)
+})
+If counterMax > 0, the client may display a progress bar or numeric fraction (implementation-dependent).
+
+
+
+GrowtopiaBot Tutorial: Deposit System
+This tutorial demonstrates how to create a fully functional deposit system that allows players to deposit locks from real Growtopia into your GTPS server. The bot monitors a donation box in real Growtopia and automatically sends in-game mail with the deposited items.
+
+Overview
+This example covers:
+
+Setting up and starting a GrowtopiaBot
+Handling world entry and verification
+Parsing donation box messages
+Converting locks to their equivalents (WL, DL, BGL)
+Linking GrowIDs to GTPS accounts
+Sending in-game mail rewards
+Parsing raw packets for world data
+Complete Example Script
+-- growtopia-bot script
+print("(Loaded) growtopia-bot script for GrowSoft")
+ 
+function startsWith(str, start)
+    return string.sub(str, 1, string.len(start)) == start
+end
+ 
+local TARGET_WORLD = "MYAWESOMEFARM1236" -- Make sure its upper-case
+ 
+local bot = GrowtopiaBot.new("LEPr2BRNoZGD") -- Token from purchased addon
+ 
+local savedGrowIDs = {}
+ 
+bot:start()
+ 
+-- With our GrowtopiaBot you dont need to do anything extra its pretty much plug & play, 
+-- no need to change subservers or send anti-cheat responses. 
+-- All that is already handled by the backend.
+ 
+-- bot:start() -- Starts the bot
+-- bot:sendStr() -- Send string packet
+-- bot:sendRaw() -- Send raw packet
+ 
+function growtopiaBotEnterWorld()
+    bot:sendStr(3, "action|join_request\nname|" .. TARGET_WORLD .. "\ninvitedWorld|0\n")
+end
+ 
+bot:onReceiveTextCallback(function(str, data)
+    print(str)
+end)
+ 
+bot:onReceiveVariantCallback(function(data)
+    print(data[1])
+    if data[1] == "OnConsoleMessage" then
+        local message = data[2]
+        
+        if startsWith(message, "Where would you like to go?") then
+            growtopiaBotEnterWorld()
+        elseif string.find(message, "into the Donation Box") then
+            local player = message:match("w(%w+) places")
+            local quantity = tonumber(message:match("`5(%d+)``"))
+            local item = message:match("`2([^`]+)``")
+ 
+            local add_locks = 0
+ 
+            if item == "World Lock" then
+                add_locks = quantity
+            elseif item == "Diamond Lock" then
+                add_locks = quantity * 100
+            elseif item == "Blue Gem Lock" then
+                add_locks = quantity * 10000
+            end
+ 
+            if add_locks ~= 0 then
+                print("Player " .. player .. " deposit " .. item .. " x" .. quantity .. " TOTAL ADD: " .. add_locks)
+ 
+                if savedGrowIDs[player:lower()] then
+                    local user_id = savedGrowIDs[player:lower()]
+                    local gtps_player = getPlayer(user_id)
+ 
+                    local new_mail = {
+                        titleID = 242,
+                        titleLabel = "Your Deposit",
+                        titleDescription = "Thanks for depositing!",
+                        longDescription = "Heres your deposit.",
+                        expireTime = os.time() + 6000, -- expires in 100 min
+                        rewards = {
+                            { id = 242, count = add_locks }
+                        }
+                    }
+                    gtps_player:addMail(new_mail)
+                end
+            end
+        end
+    elseif data[1] == "OnFailedToEnterWorld" then
+        bot:reconnect()
+    end
+end)
+ 
+bot:onReceiveTrackCallback(function(str, data)
+    -- print(str)
+end)
+ 
+bot:onReceiveRawCallback(function(data) 
+    -- Remove from code if you're not using it (It has small CPU impact) 
+    -- BIG CPU impact if ure in a world with TONS of people
+    local rd = BinaryReader(data)
+    rd:Skip(4) -- Ignore this, always skip here
+ 
+    local game_packet_type = rd:ReadUInt8()
+    
+    if game_packet_type == 4 then -- World data packet! Lets verify if the bot is in the right world
+        -- game update packet structure should be skipped as the world data goes after it (extended packet)
+        rd:Skip(55)
+        
+        rd:Skip(6) -- This has some world data info but we dont need it, we only need the name
+ 
+        local world_name_length = rd:ReadUInt16()
+        local world_name = rd:ReadString(world_name_length)
+ 
+        print("Bot is currently in world: " .. world_name)
+ 
+        if world_name ~= TARGET_WORLD then
+            growtopiaBotEnterWorld()
+        end
+    elseif game_packet_type == 17 then -- Example capture send particle effect raw packet & log it
+        -- This is game update packet structure (Its same for all packets)
+        local obj_type = rd:ReadUInt8()
+        local count_1 = rd:ReadUInt8()
+        local count_2 = rd:ReadUInt8()
+        local net_id = rd:ReadInt32()
+        local item = rd:ReadInt32()
+        local flags = rd:ReadInt32()
+        local float_var = rd:ReadFloat()
+        local int_data = rd:ReadInt32()
+        local vec_x = rd:ReadFloat()
+        local vec_y = rd:ReadFloat()
+        local vec_2_x = rd:ReadFloat()
+        local vec_2_y = rd:ReadFloat()
+        local particle_rotation = rd:ReadFloat()
+        local int_x = rd:ReadUInt32()
+        local int_y = rd:ReadUInt32()
+ 
+        -- If you send identical packet in GTPS you will get exactly the same particle u captured 
+        -- (U can change positions!)
+ 
+        -- print("Capture particle data: (This includes actually everything about particle that real-gt has, including ID, position and extra properties)")
+        -- print("particle data #1: " .. vec_2_y)
+        -- print("particle data #2: " .. net_id)
+        -- print("particle data #3: " .. particle_rotation)
+        -- print("particle data #4: " .. vec_2_x)
+        -- print("particle data #5: " .. vec_x)
+        -- print("particle data #6: " .. vec_y)
+        -- print("particle data #7: " .. int_data)
+    end
+end)
+ 
+Roles = {
+    ROLE_NONE = 0
+}
+ 
+local setGrowIDCommandData = {
+    command = "setgrowid",
+    roleRequired = Roles.ROLE_NONE,
+    description = "This command allows you to deposit 1:1 locks from real-gt!"
+}
+ 
+registerLuaCommand(setGrowIDCommandData) -- This is just for some places such as role descriptions and help
+ 
+onPlayerCommandCallback(function(world, player, fullCommand)
+    local command, message = fullCommand:match("^(%S+)%s*(.*)")
+    if command ~= setGrowIDCommandData.command then
+        return false
+    end
+ 
+    local growid = message:lower()
+ 
+    if growid == "" then
+        player:onTalkBubble(player:getNetID(), "Please provide a GrowID.", 1)
+        return true
+    end
+ 
+    for id, userId in pairs(savedGrowIDs) do
+        if userId == player:getUserID() then
+            player:onTalkBubble(player:getNetID(), "You already have a deposit GrowID set.", 1)
+            return true
+        end
+    end
+ 
+    if savedGrowIDs[growid] then
+        player:onTalkBubble(player:getNetID(), "This GrowID is already in use.", 1)
+        return true
+    end
+ 
+    savedGrowIDs[growid] = player:getUserID()
+    player:onTalkBubble(
+        player:getNetID(),
+        "Your deposit GrowID has been set to " .. growid,
+        1
+    )
+ 
+    return true
+end)
+Code Breakdown
+1. Bot Initialization
+local TARGET_WORLD = "MYAWESOMEFARM1236" -- Make sure its upper-case
+local bot = GrowtopiaBot.new("LEPr2BRNoZGD") -- Token from purchased addon
+local savedGrowIDs = {}
+ 
+bot:start()
+Define the target world where the donation box is located
+Create a bot instance with your addon token
+Initialize a table to store GrowID → UserID mappings
+Start the bot connection
+2. World Entry Function
+function growtopiaBotEnterWorld()
+    bot:sendStr(3, "action|join_request\nname|" .. TARGET_WORLD .. "\ninvitedWorld|0\n")
+end
+This function sends a join request packet to enter the specified world.
+
+3. Handling Console Messages
+bot:onReceiveVariantCallback(function(data)
+    if data[1] == "OnConsoleMessage" then
+        local message = data[2]
+        
+        if startsWith(message, "Where would you like to go?") then
+            growtopiaBotEnterWorld()
+        elseif string.find(message, "into the Donation Box") then
+            -- Parse donation message
+        end
+    end
+end)
+Detect when the bot spawns and automatically enter the target world
+Monitor donation box messages
+4. Parsing Donation Messages
+local player = message:match("w(%w+) places")
+local quantity = tonumber(message:match("`5(%d+)``"))
+local item = message:match("`2([^`]+)``")
+ 
+local add_locks = 0
+ 
+if item == "World Lock" then
+    add_locks = quantity
+elseif item == "Diamond Lock" then
+    add_locks = quantity * 100
+elseif item == "Blue Gem Lock" then
+    add_locks = quantity * 10000
+end
+Extract information from donation box messages and convert different lock types to World Lock equivalents:
+
+1 World Lock = 1 WL
+1 Diamond Lock = 100 WL
+1 Blue Gem Lock = 10,000 WL
+5. Sending In-Game Mail
+if savedGrowIDs[player:lower()] then
+    local user_id = savedGrowIDs[player:lower()]
+    local gtps_player = getPlayer(user_id)
+ 
+    local new_mail = {
+        titleID = 242,
+        titleLabel = "Your Deposit",
+        titleDescription = "Thanks for depositing!",
+        longDescription = "Heres your deposit.",
+        expireTime = os.time() + 6000, -- expires in 100 min
+        rewards = {
+            { id = 242, count = add_locks }
+        }
+    }
+    gtps_player:addMail(new_mail)
+end
+Check if the depositing player has linked their GrowID
+Get the player object from their UserID
+Create and send in-game mail with World Locks (item ID 242)
+6. World Verification with Raw Packets
+bot:onReceiveRawCallback(function(data)
+    local rd = BinaryReader(data)
+    rd:Skip(4)
+    
+    local game_packet_type = rd:ReadUInt8()
+    
+    if game_packet_type == 4 then
+        rd:Skip(55)
+        rd:Skip(6)
+        
+        local world_name_length = rd:ReadUInt16()
+        local world_name = rd:ReadString(world_name_length)
+        
+        if world_name ~= TARGET_WORLD then
+            growtopiaBotEnterWorld()
+        end
+    end
+end)
+Parse raw world data packets to verify the bot is in the correct world. If not, automatically rejoin the target world.
+
+7. GrowID Linking Command
+local setGrowIDCommandData = {
+    command = "setgrowid",
+    roleRequired = Roles.ROLE_NONE,
+    description = "This command allows you to deposit 1:1 locks from real-gt!"
+}
+ 
+registerLuaCommand(setGrowIDCommandData)
+ 
+onPlayerCommandCallback(function(world, player, fullCommand)
+    local command, message = fullCommand:match("^(%S+)%s*(.*)")
+    if command ~= setGrowIDCommandData.command then
+        return false
+    end
+ 
+    local growid = message:lower()
+ 
+    -- Validation checks
+    if growid == "" then
+        player:onTalkBubble(player:getNetID(), "Please provide a GrowID.", 1)
+        return true
+    end
+ 
+    -- Check if player already has a GrowID set
+    for id, userId in pairs(savedGrowIDs) do
+        if userId == player:getUserID() then
+            player:onTalkBubble(player:getNetID(), "You already have a deposit GrowID set.", 1)
+            return true
+        end
+    end
+ 
+    -- Check if GrowID is already taken
+    if savedGrowIDs[growid] then
+        player:onTalkBubble(player:getNetID(), "This GrowID is already in use.", 1)
+        return true
+    end
+ 
+    savedGrowIDs[growid] = player:getUserID()
+    player:onTalkBubble(
+        player:getNetID(),
+        "Your deposit GrowID has been set to " .. growid,
+        1
+    )
+ 
+    return true
+end)
+Players use /setgrowid <growid> to link their real Growtopia GrowID with their GTPS account.
+
+Usage Instructions
+Setup:
+
+Replace LEPr2BRNoZGD with your actual addon token
+Change MYAWESOMEFARM1236 to your donation box world (must be UPPERCASE)
+Ensure the bot account has access to the world
+Player Setup:
+
+Players run /setgrowid THEIRGROWID in your GTPS
+They can now deposit locks in real Growtopia
+Depositing:
+
+Player goes to the donation box world in real Growtopia
+Places locks in the donation box
+Bot detects the deposit and sends in-game mail to their GTPS account
+Receiving:
+
+Player opens their mailbox in GTPS
+Receives mail with World Lock equivalent of their deposit
+Performance Notes
+The onReceiveRawCallback has CPU impact, especially in crowded worlds
+Remove the particle effect parsing code if you don’t need it
+Consider adding a database to persist GrowID mappings between server restarts
+Advanced Customization
+Add More Lock Types
+elseif item == "Small Lock" then
+    add_locks = quantity / 100 -- 100 SL = 1 WL
+Change Conversion Rates
+elseif item == "Diamond Lock" then
+    add_locks = quantity * 150 -- Custom rate
+Add Deposit Bonuses
+if add_locks >= 100 then
+    add_locks = math.floor(add_locks * 1.1) -- 10% bonus for 100+ WL deposits
+end
+Database Persistence
+Consider storing savedGrowIDs in a file or database for persistence:
+
+-- Save to file when updated
+function saveGrowIDs()
+    local json = encodeJSON(savedGrowIDs)
+    writeFile("growids.json", json)
+end
+ 
+-- Load on startup
+function loadGrowIDs()
+    local json = readFile("growids.json")
+    if json then
+        savedGrowIDs = decodeJSON(json)
+    end
+end
+Troubleshooting
+Bot not entering world:
+
+Verify the world name is in UPPERCASE
+Check if the bot account has access to the world (If there is a level requirement)
+Ensure the world exists
+Deposits not being credited:
+
+Verify players have linked their GrowID with /setgrowid
+Check that the GrowID matches exactly (case-insensitive)
+CPU usage too high:
+
+Remove or comment out onReceiveRawCallback if not needed
+Avoid having the bot in worlds with many players
+See Also
+GrowtopiaBot API Reference
+Player Structure - For getPlayer() and mail functions
+Callbacks - For onPlayerCommandCallback()
+
+
+Discord Slash Command Tutorial
+This tutorial demonstrates how to create a Discord bot with slash commands that can interact with your GTPS server. We’ll build a player punishment system with interactive buttons.
+
+Overview
+This example shows:
+
+Registering Discord slash commands when the bot is ready
+Handling slash command invocations
+User input validation and player lookup
+Interactive buttons for ban/unban actions
+Ephemeral “thinking” states for better UX
+Full Example Script
+-- discord-example script
+print("(Loaded) discord-example script for GTPS Cloud")
+ 
+function findMatch(avList, searchName)
+    for _, player in ipairs(avList) do
+        if player:getCleanName():lower() == searchName:lower() then
+            return {player}
+        end
+    end
+    return nil
+end
+ 
+onDiscordBotReadyCallback(function()
+    print("Discord bot is ready")
+ 
+    DiscordBot.globalCommandCreate("punish", "Punish player", {
+        { type="string", name="player_name", description="Player name", required=true }
+    })
+end)
+ 
+onDiscordSlashCommandCallback(function(e)
+    local player = e:getPlayer() -- If user has acc linked it will return valid GTPS player
+    local commandName = e:getCommandName()
+    local channelID = e:getChannelID()
+    local authorID = e:getAuthorID()
+ 
+    print("Received slash command event, cName: " .. commandName .. " cId: " .. channelID .. " aId: " .. authorID)
+ 
+    if commandName == "punish" then
+        e:thinking() -- Use e:thinking(1) to make it ephemeral, thinking is not required at all
+        -- If u dont want to use e:thinking then use e:reply() instead of e:editOriginalResponse() below.
+ 
+        local playerName = e:getParameter("player_name")
+ 
+        if playerName == "" then
+            e:editOriginalResponse(channelID, "Oops: You need to enter player name.")
+            return
+        end
+ 
+        local foundPlayers = getPlayerByName(playerName)
+ 
+        if #foundPlayers == 0 then
+            e:editOriginalResponse(channelID, "Oops: There is nobody currently in this server with a name starting with " .. playerName .. ".")
+            return
+        end
+        
+        if #foundPlayers > 1 then
+            local matchedPlayers = findMatch(foundPlayers, playerName)
+            if matchedPlayers then
+                foundPlayers = matchedPlayers
+            else
+                local possible_matches = {}
+                local limit = math.min(#foundPlayers, 3)
+                
+                for i = 1, limit do
+                    table.insert(possible_matches, foundPlayers[i]:getName())
+                end
+ 
+                local extra_count = #foundPlayers - 3
+                local extra_info = extra_count > 0 and (" and " .. formatNum(extra_count) .. " more...") or "."
+ 
+                e:editOriginalResponse(channelID, "Error, more than one person's name in this server starts with " .. playerName .. ". Be more specific. Possible matches: " .. table.concat(possible_matches, ", ") .. extra_info)
+ 
+                return
+            end
+        end
+ 
+        local targetPlayer = foundPlayers[1]
+ 
+        local isBanned = targetPlayer:hasMod(-75)
+ 
+        local button
+ 
+        if isBanned then
+            button = {
+                type = "button",
+                label = "Unban",
+                style = "success",
+                emoji = "😇",
+                id = "unban_usr_" .. targetPlayer:getUserID()
+            }
+        else
+            button = {
+                type = "button",
+                label = "Ban 60 days",
+                style = "danger",
+                emoji = "😭",
+                id = "ban_usr_" .. targetPlayer:getUserID()
+            }
+        end
+ 
+        e:editOriginalResponse(
+            channelID,
+            "**" .. targetPlayer:getCleanName() .. " (ID " .. targetPlayer:getUserID() .. ") - Banned = " .. tostring(isBanned) .. "**",
+            { button }
+        )
+    end
+end)
+ 
+onDiscordButtonClickCallback(function(e)
+    local customID = e:getCustomID()
+ 
+    if string.sub(customID, 1, 8) == "ban_usr_" then
+        local userID = tonumber(string.sub(customID, 9))
+        local player = getPlayer(userID)
+ 
+        player:addMod(-75, 60 * 24 * 60 * 60)
+ 
+        e:reply("Player **" .. player:getCleanName() .. "** has been banned for 60 days. 😭")
+    elseif string.sub(customID, 1, 10) == "unban_usr_" then
+        local userID = tonumber(string.sub(customID, 11))
+        local player = getPlayer(userID)
+ 
+        player:removeMod(-75)
+ 
+        e:reply("Player **" .. player:getCleanName() .. "** has been unbanned. 😇")
+    end
+end)
+Breaking Down the Code
+1. Helper Function - Exact Name Match
+function findMatch(avList, searchName)
+    for _, player in ipairs(avList) do
+        if player:getCleanName():lower() == searchName:lower() then
+            return {player}
+        end
+    end
+    return nil
+end
+This function finds an exact match for a player name (case-insensitive). It’s used when multiple players have similar names.
+
+2. Bot Ready Callback
+onDiscordBotReadyCallback(function()
+    print("Discord bot is ready")
+ 
+    DiscordBot.globalCommandCreate("punish", "Punish player", {
+        { type="string", name="player_name", description="Player name", required=true }
+    })
+end)
+Key Points:
+
+This callback fires when your Discord bot comes online
+Perfect place to register slash commands
+Commands are registered globally and will appear in Discord
+Parameter types: string, integer, boolean, user, channel, role
+3. Slash Command Handler
+onDiscordSlashCommandCallback(function(e)
+    local player = e:getPlayer() -- Linked GTPS player (if available)
+    local commandName = e:getCommandName()
+    local channelID = e:getChannelID()
+    local authorID = e:getAuthorID()
+Available Methods:
+
+e:getPlayer() - Returns GTPS player if Discord account is linked
+e:getCommandName() - The slash command name that was invoked
+e:getParameter(name) - Get parameter values
+e:thinking() - Show “Bot is thinking…” message
+e:thinking(1) - Show ephemeral (only visible to user) thinking message
+e:editOriginalResponse() - Edit the response after thinking
+e:reply() - Send immediate reply (use instead of thinking + edit)
+4. Player Lookup & Validation
+local playerName = e:getParameter("player_name")
+ 
+if playerName == "" then
+    e:editOriginalResponse(channelID, "Oops: You need to enter player name.")
+    return
+end
+ 
+local foundPlayers = getPlayerByName(playerName)
+ 
+if #foundPlayers == 0 then
+    e:editOriginalResponse(channelID, "Oops: There is nobody currently in this server with a name starting with " .. playerName .. ".")
+    return
+end
+Validation Steps:
+
+Get parameter value
+Check if empty
+Search for players
+Handle “not found” case
+Handle multiple matches case
+5. Multiple Match Handling
+if #foundPlayers > 1 then
+    local matchedPlayers = findMatch(foundPlayers, playerName)
+    if matchedPlayers then
+        foundPlayers = matchedPlayers
+    else
+        -- Show possible matches
+        local possible_matches = {}
+        local limit = math.min(#foundPlayers, 3)
+        
+        for i = 1, limit do
+            table.insert(possible_matches, foundPlayers[i]:getName())
+        end
+ 
+        local extra_count = #foundPlayers - 3
+        local extra_info = extra_count > 0 and (" and " .. formatNum(extra_count) .. " more...") or "."
+ 
+        e:editOriginalResponse(channelID, "Error, more than one person's name in this server starts with " .. playerName .. ". Be more specific. Possible matches: " .. table.concat(possible_matches, ", ") .. extra_info)
+        return
+    end
+end
+Logic:
+
+If multiple players found, try exact match first
+If no exact match, show up to 3 suggestions
+Tell user how many more matches exist
+6. Dynamic Button Generation
+local targetPlayer = foundPlayers[1]
+local isBanned = targetPlayer:hasMod(-75)
+ 
+local button
+ 
+if isBanned then
+    button = {
+        type = "button",
+        label = "Unban",
+        style = "success",
+        emoji = "😇",
+        id = "unban_usr_" .. targetPlayer:getUserID()
+    }
+else
+    button = {
+        type = "button",
+        label = "Ban 60 days",
+        style = "danger",
+        emoji = "😭",
+        id = "ban_usr_" .. targetPlayer:getUserID()
+    }
+end
+Button Styles:
+
+primary - Blue (default action)
+success - Green (positive action)
+danger - Red (destructive action)
+secondary - Gray (neutral action)
+Important: The id field encodes the user ID so the button callback knows which player to target.
+
+7. Button Click Handler
+onDiscordButtonClickCallback(function(e)
+    local customID = e:getCustomID()
+ 
+    if string.sub(customID, 1, 8) == "ban_usr_" then
+        local userID = tonumber(string.sub(customID, 9))
+        local player = getPlayer(userID)
+ 
+        player:addMod(-75, 60 * 24 * 60 * 60)
+ 
+        e:reply("Player **" .. player:getCleanName() .. "** has been banned for 60 days. 😭")
+    elseif string.sub(customID, 1, 10) == "unban_usr_" then
+        local userID = tonumber(string.sub(customID, 11))
+        local player = getPlayer(userID)
+ 
+        player:removeMod(-75)
+ 
+        e:reply("Player **" .. player:getCleanName() .. "** has been unbanned. 😇")
+    end
+end)
+Key Techniques:
+
+Extract user ID from button’s custom ID
+Use string.sub() to parse the ID format
+Apply mod (punishment) with duration in seconds
+Send confirmation reply
+Usage
+Save this script to your server’s Lua scripts folder
+Restart your server or reload scripts
+Wait for the bot to come online (check console for “Discord bot is ready”)
+In Discord, type /punish and you’ll see the command
+Enter a player name and press Enter
+Click the Ban/Unban button to apply the action
+Extending This Example
+Add More Commands:
+
+onDiscordBotReadyCallback(function()
+    DiscordBot.globalCommandCreate("punish", "Punish player", {
+        { type="string", name="player_name", description="Player name", required=true }
+    })
+    
+    DiscordBot.globalCommandCreate("kick", "Kick player", {
+        { type="string", name="player_name", description="Player name", required=true }
+    })
+    
+    DiscordBot.globalCommandCreate("give", "Give items to player", {
+        { type="string", name="player_name", description="Player name", required=true },
+        { type="integer", name="item_id", description="Item ID", required=true },
+        { type="integer", name="amount", description="Amount", required=true }
+    })
+end)
+Add Permission Checks:
+
+onDiscordSlashCommandCallback(function(e)
+    local authorID = e:getAuthorID()
+    
+    -- Check if user has admin role (replace with your role ID)
+    if not hasDiscordRole(authorID, "1234567890123456789") then
+        e:reply("You don't have permission to use this command!", nil, ReplyFlags.EPHEMERAL)
+        return
+    end
+    
+    -- ... rest of command logic
+end)
+Notes
+Component structure now uses rows (old flat format doesn’t work)
+Use e:thinking() for commands that take time to process
+Use e:reply() for instant responses
+Custom IDs should encode necessary data for the button callback
+Ban duration is in seconds: 60 * 24 * 60 * 60 = 60 days
+✅
+Discord Integration Complete
+You now have a working Discord bot that can manage players through slash commands and interactive buttons!
+
+
+
+
+
+World Object Documentation
+Overview
+The World object provides access to all world-specific data, player interactions, tiles, and item effects. Methods are used with the colon operator (world:methodName()).
+
+World Info
+world:getOwner(player) -- Checks if a player is the owner of the world.
+world:getName() -- Returns the world's name.
+world:getID() -- Returns the world's ID.
+world:getSizeX() -- Returns the horizontal size of the world.
+world:getSizeY() -- Returns the vertical size of the world.
+world:getWorldSizeX()
+world:getWorldSizeY()
+world:getTiles() -- Returns a table of all tiles in the world.
+world:getTilesByActionType(actionType) -- Returns tiles with a specific action type.
+world:getWorldLock() -- Returns the world lock tile, or nil if world is not locked.
+World Access Management
+Manage player access to worlds and specific tiles:
+
+world:hasAccess(player) -- Checks if player has build access to the entire world.
+world:hasTileAccess(player, tile) -- Checks if player has build access to a specific tile.
+ 
+-- Grant/remove access (only works if world is World Locked)
+world:addAccess(player, adminType) -- Give player access (0 = regular, 1 = super-admin).
+world:removeAccess(player) -- Remove player's world access.
+ 
+-- Tile-specific access (very powerful - be careful!)
+world:addTileAccess(player, tile) -- Give permanent tile access (can break locks!).
+world:removeTileAccess(player, tile) -- Remove tile access.
+world:removeAllTileAccess() -- Emergency: Remove all tile access grants.
+⚠️
+Powerful Access Control
+addTileAccess is very powerful - if you give players access to lock tiles, they can break them! Use with extreme caution.
+
+World Punishments
+Manage world-specific punishments like bans and mutes:
+
+world:addPunishment(player, punishment_type, timestamp_when_expire_in_seconds, reason, by_user_id)
+world:removePunishment(player, punishment_type)
+world:getPunishment(player, punishment_type)
+world:getAllPunishments()
+Punishment Types:
+
+WORLD_BAN = 1 - Ban player from the world
+WORLD_MUTE = 2 - Mute player in the world
+Example Usage:
+
+-- Ban a player from the world for 1 hour
+local WORLD_BAN = 1
+local expire_time = os.time() + 3600 -- 1 hour from now
+world:addPunishment(player, WORLD_BAN, expire_time, "Breaking rules", 0)
+ 
+-- Mute a player for 30 minutes
+local WORLD_MUTE = 2
+world:addPunishment(player, WORLD_MUTE, os.time() + 1800, "Spam", 0)
+ 
+-- Remove a punishment
+world:removePunishment(player, WORLD_BAN)
+ 
+-- Check if player has a punishment
+local punishment = world:getPunishment(player, WORLD_MUTE)
+if punishment then
+    print("Invoker ID: " .. punishment.invokerID)
+    print("User ID: " .. punishment.userID)
+    print("Type: " .. punishment.type)
+    print("Expires: " .. punishment.expires)
+    print("Reason: " .. punishment.reason)
+    print("IP: " .. punishment.IP)
+end
+ 
+-- Get all world punishments
+local allPunishments = world:getAllPunishments()
+for i, pun in ipairs(allPunishments) do
+    print("Punishment " .. i .. ": " .. pun.reason)
+end
+ℹ️
+By User ID Parameter
+Keep by_user_id at 0 unless a specific player is issuing the punishment to another player. Use the punisher’s user ID to track who issued the punishment.
+
+World Flags
+Check world flags for special properties:
+
+world:hasFlag(id) -- Check if world has a specific flag.
+ℹ️
+World Flag Constants
+See World Flags for a complete list of all 18 available flag IDs and their descriptions.
+
+Example:
+
+-- Check if world is open to public
+if world:hasFlag(0) then
+    player:onConsoleMessage("This world is public!")
+end
+ 
+-- Check if punching is disabled
+if world:hasFlag(2) then
+    player:onConsoleMessage("Punching is jammed!")
+end
+Player Interaction
+world:hasAccess(player) -- Checks if player has build access to the entire world.
+world:hasTileAccess(player, tile) -- Checks if player has build access to a specific tile.
+world:setPlayerPosition(player, x, y) -- Teleports a player to a specific tile coordinate.
+world:kill(player) -- Kills a player in the world.
+world:setClothing(player, itemID) -- Force equips an item on a player.
+world:updateClothing(player) -- Updates player's clothing.
+world:addXP(player, amount) -- Adds XP to a player.
+world:adjustGems(player, tile, gem_count, val) -- Adjusts gem count for a player from a tile action.
+Players in World
+world:getPlayers() -- Returns a table of all player objects currently in the world.
+world:getPlayersCount(includeInvisible) -- Returns the number of players, pass `1` to include invisible players.
+world:getVisiblePlayersCount() -- Returns the number of visible players.
+world:findNPCByName(name) -- Finds an NPC by name and returns its player object.
+world:createNPC(name, x, y) -- Spawns an NPC in the world and returns its player object.
+world:removeNPC(npc) -- Removes an NPC from the world.
+ℹ️
+NPC System
+You can create and manage NPCs in worlds to add interactive elements or guide players through custom content!
+
+Messaging & Effects
+world:sendPlayerMessage(player, message) -- Sends a message to a player.
+world:onCreateChatBubble(x, y, text, netID) -- Creates a chat bubble in the world.
+world:onCreateExplosion(x, y, radius, power) -- Creates an explosion at coordinates.
+world:useItemEffect(playerNetID, itemID, targetNetID, effectDelay) -- Triggers a visual item effect in the world.
+spawnGems(x, y, amount, player) -- Spawns gems in the world.
+Ghost Spawning
+Spawn ghosts in your world with various types and behaviors:
+
+world:spawnGhost(tile, type, spawned_by_user_id, remove_in, m_speed)
+Parameters:
+
+tile - The tile object where the ghost will spawn
+type - Ghost type (see table below)
+spawned_by_user_id - User ID who spawned the ghost (use 0 if not applicable)
+remove_in - Time in seconds until ghost disappears (0 for permanent)
+m_speed - Movement speed (recommended: 33 for normal ghosts, 132 for mind ghost)
+Ghost Types:
+
+Type	Constant	Speed
+1	GHOST_NORMAL	33
+4	GHOST_ANCESTOR	33
+6	GHOST_SHARK	33
+7	GHOST_WINTERFEST	33
+11	GHOST_BOSS	33
+12	GHOST_MIND	132
+Example:
+
+local GHOST_NORMAL = 1
+local GHOST_MIND = 12
+ 
+-- Spawn a normal ghost at tile (10, 10) that disappears in 60 seconds
+local tile = world:getTile(10, 10)
+world:spawnGhost(tile, GHOST_NORMAL, 0, 60, 33)
+ 
+-- Spawn a permanent mind ghost with faster speed
+local mindTile = world:getTile(15, 15)
+world:spawnGhost(mindTile, GHOST_MIND, 0, 0, 132)
+ 
+-- Spawn a boss ghost owned by a specific player
+local bossTile = world:getTile(20, 20)
+world:spawnGhost(bossTile, 11, player:getUserID(), 0, 33)
+Path-Finding
+Find paths between tiles in the world:
+
+world:findPathByTile(start_tile, end_tile, x, y)
+Parameters:
+
+start_tile - Starting tile object
+end_tile - Destination tile object
+x - Maximum horizontal search distance (255 = entire world, but slower)
+y - Maximum vertical search distance (255 = entire world, but slower)
+Returns: Table of path steps with x and y coordinates, or nil if no path found
+
+Example:
+
+local start_tile = world:getTile(0, 0)
+local end_tile = world:getTile(10, 10)
+ 
+-- Search within a 20x20 area
+local path = world:findPathByTile(start_tile, end_tile, 20, 20)
+ 
+if path == nil then
+    print("No available path found")
+else
+    print("Found available path:")
+    for i, step in ipairs(path) do
+        print("Step " .. i .. ": (" .. step.x .. ", " .. step.y .. ")")
+    end
+end
+ 
+-- Search entire world (slower)
+local fullPath = world:findPathByTile(start_tile, end_tile, 255, 255)
+ℹ️
+Performance Tip
+Use smaller search distances (e.g., 6-20) for better performance. Only use 255 when you need to search the entire world.
+
+Tile Manipulation
+world:setTileForeground(tile, itemID, isVisual:optional, player:optional) -- Sets the foreground of a tile.
+world:setTileBackground(tile, itemID, isVisual:optional, player:optional) -- Sets the background of a tile.
+world:updateTile(tile) -- Forces a visual update for a tile.
+world:punchTile(tile) -- Simulates a punch on a tile (break logic).
+world:getTileDroppedItems(tile) -- Returns a table of all dropped items on the tile.
+Items & Dropped Objects
+world:getDroppedItems() -- Returns a table of all dropped items in the world.
+world:removeDroppedItem(DropUID) -- Removes a dropped item by its UID.
+world:spawnItem(x, y, itemID, count, center) -- Spawns an item, returns dropped item object.
+-- center: 1 (default) = centered, 0 = not centered
+ 
+world:getMagplantRemoteTile(player) -- Returns tile being used with magplant remote.
+world:useConsumable(player, tile, id, should_NOT_trigger_callback) -- Use a consumable item.
+-- should_NOT_trigger_callback: 1 = suppress callback, 0 = trigger (default)
+ℹ️
+Spawn Item Returns Object
+The spawnItem() function now returns the dropped item object, allowing you to get its UID and manipulate it directly!
+
+Example:
+
+local droppedItem = world:spawnItem(5, 5, 2, 1, 0) -- Spawn 1 dirt at (5,5), not centered
+if droppedItem then
+    local uid = droppedItem:getUID()
+    print("Spawned item UID: " .. uid)
+end
+ 
+-- Magplant remote example
+local magplantTile = world:getMagplantRemoteTile(player)
+if magplantTile then
+    local itemID = magplantTile:getForegroundItemID()
+    print("Player's magplant remote is linked to tile with item: " .. itemID)
+end
+ 
+-- Using consumable without triggering callback (prevents infinite recursion)
+world:useConsumable(player, tile, itemID, 1)
+✅
+Callback Control
+You can now suppress the onPlayerUsedConsumableCallback when calling useConsumable() to prevent infinite recursion in your scripts!
+
+Game Status
+world:isGameActive() -- Returns true if the game is active.
+world:onGameWinHighestScore() -- Returns the game's highest win score.
+
+
+
+Player Object Documentation
+Overview
+The Player object in GrowSoft provides access to player-specific data, actions, and UI interactions. Most methods are used with the colon operator (player:methodName()).
+
+Player Currency
+player:getGems() -- Returns the player's gems count.
+player:addGems(amount, sendPacket:optional, isDisplay:optional) -- Adds gems to the player.
+player:removeGems(amount, sendPacket:optional, isDisplay:optional) -- Removes gems from the player.
+player:setGems(number) -- Sets the player's gems count.
+player:getCoins() -- Returns the player's coins count.
+player:removeCoins(amount, sendPacket:optional) -- Removes coins from the player.
+player:setCoins(number) -- Sets the player's coins count.
+player:getBankBalance() -- Returns bank balance.
+player:addBankBalance(amount) -- Adds to bank balance.
+player:setBankBalance(number) -- Sets bank balance.
+player:removeBankBalance(amount) -- Removes from bank balance.
+Player Position
+player:getPosX()
+player:getPosY()
+player:getMiddlePosX()
+Player Inventory
+player:getInventorySize() -- Returns the player's inventory size.
+player:isMaxInventorySpace() -- Returns true if inventory is full.
+player:upgradeInventorySpace(amount) -- Increases inventory slots.
+player:getItemAmount(itemID) -- Returns the count of a specific item.
+player:changeItem(itemID, amount, sendPacket) -- Adds/removes an item.
+player:getInventoryItems() -- Returns table of all inventory items.
+player:getClothingItemID([clothesID]) -- Returns a clothing item's ID.
+player:getBackpackUsedSize() -- Returns backpack used slots.
+Player Stats
+player:getGems()
+player:getCoins()
+player:getUnlockedAchievementsCount()
+player:getAchievementsCount()
+player:isFacingLeft()
+player:isOnline()
+Player UI & Dialogs
+player:onConsoleMessage(message) -- send console message to the player.
+player:onTalkBubble(netID, message, isApi) -- Show a talk bubble, netID set to player:getNetID() if you want only you can see isApi = 0 is false and 1 is true.
+player:onDialogRequest(dialog) -- Opens a dialog.
+player:setNextDialogRGBA(r, g, b, a) -- Change dialog background color.
+player:setNextDialogBorderRGBA(r, g, b, a) -- Change dialog border color.
+player:resetDialogColor() -- Reset dialog color to default.
+player:onTextOverlay(text) -- Displays overlay text.
+Player Menus / Interfaces
+player:onTradeScanUI()
+player:onGrow4GoodUI()
+player:onGuildNotebookUI()
+player:onGrowmojiUI()
+player:onGrowpassUI()
+player:onNotebookUI()
+player:onBillboardUI()
+player:onPersonalizeWrenchUI()
+player:onOnlineStatusUI()
+player:onFavItemsUI()
+player:onCoinsBankUI()
+player:onUnlinkDiscordUI()
+player:onLinkDiscordUI()
+player:onClothesUI(targetPlayer)
+player:onAchievementsUI(targetPlayer)
+player:onTitlesUI(targetPlayer)
+player:onWrenchIconsUI(targetPlayer)
+player:onNameIconsUI(targetPlayer)
+player:onVouchersUI()
+player:onMentorshipUI()
+player:onBackpackUI(targetPlayer)
+player:onStorePurchaseResult()
+player:onRedeemMenu()
+player:onGrow4GoodDonate()
+Player Audio & Actions
+player:playAudio("audio.wav") -- Plays an audio file.
+player:setNickname(name) -- Sets the player's display name (now supports colors, spaces, '@', saved on relog).
+player:resetNickname() -- Resets the player's display name to their original name.
+player:hasRole(roleID) -- Checks if player has role.
+player:setRole(roleID) -- Sets player's role.
+player:hasTitle(id) -- Check if the player has a title.
+player:addTitle(id) -- Adds a title to the player.
+player:removeTitle(id) -- Removes title from the player.
+player:getActiveTitles() -- Returns the players active titles.
+player:sendAction("action|play_sfx\nfile|audio/blabla.mp3\ndelayMS|0")
+player:sendVariant({"OnTalkBubble", player:getNetID(), "Hello", 0, 0})
+player:sendVariant({"OnConsoleMessage", "Hello"})
+player:sendVariant({"OnConsoleMessage", "Hello"}, delay, netID)
+ℹ️
+Nickname Feature
+The setNickname() function now supports colors, spaces, and the ’@’ symbol. Nicknames are saved and persist across relogs!
+
+Player World & Connection
+player:getWorld() -- Returns the current World object or nil.
+player:getWorldName() -- Returns the current worldName as a string.
+player:enterWorld(worldName, doorID) -- Enters specified world, optional doorID for spawn location.
+player:disconnect() -- Disconnects the player from server.
+player:setBroadcastWorld(worldName) -- Sets broadcast world for this player (/go will work).
+Player Identity
+player:getNetID() -- Returns the player's net ID.
+player:getUserID() -- Returns the player's user ID.
+player:getName() -- Returns the player's display name.
+player:getCleanName() -- Returns the player's clean name.
+player:lower() -- Returns lowercase player name.
+player:getCleanName():lower() -- Clean name in lowercase.
+player:getCountry() -- Returns player's country (string, online only).
+player:getPlatform() -- Returns player's platform ID (0=Windows, 1=iOS, 2=MacOS, 4=Android).
+player:getDiscordID() -- Returns the player's Discord ID.
+player:getAccountCreationDateStr() -- Returns account creation date.
+player:getType() -- Returns the player's type. Non-zero means it is an NPC.
+player:hasGrowID() -- Returns true if player has a GrowID.
+Player World Lists
+player:getOwnedWorlds() -- Returns table of world IDs that player owns (with world locks).
+player:getRecentWorlds() -- Returns table of world IDs that player recently entered.
+player:getAccessWorlds() -- Returns table of world IDs that player has access to.
+player:getSmallLockedWorlds() -- Returns table of world IDs locked by player with small locks (SL, BL, HL, etc).
+Player Security & History
+player:getIPHistory() -- Returns table of strings (IP addresses recently used to login).
+player:getRIDHistory() -- Returns table of strings (RID addresses recently used to login).
+⚠️
+Privacy Notice
+Use IP and RID history data responsibly and in accordance with privacy regulations. This data is sensitive and should be handled securely.
+
+Advanced Account Protection (AAP)
+Control player’s Advanced Account Protection settings:
+
+player:setAAPEnabled(1) -- Enable AAP (1 = enable, 0 = disable).
+⚠️
+Discord Requirement
+You cannot enable AAP if the player does not have a Discord account linked. The operation will fail if Discord is not connected.
+
+Player Friends Management
+player:getFriends() -- Returns table of friend user IDs (numbers).
+player:addFriend(targetPlayer) -- Adds a friend (bidirectional, updates both players).
+player:removeFriend(targetPlayer) -- Removes a friend (bidirectional, updates both players).
+Player Quests & Goals
+player:getLifeGoals() -- Returns table of life goal task objects.
+player:getBiweeklyQuests() -- Returns table of biweekly quest task objects.
+getJimDailyQuest() -- (Global function) Returns Jim's daily quest object (same for everyone).
+Life Goals & Biweekly Quest Properties
+Task objects from getLifeGoals() and getBiweeklyQuests() contain:
+
+lifeGoal.taskID
+lifeGoal.taskTargetValue
+lifeGoal.taskCompletedValue
+lifeGoal.taskReward
+lifeGoal.deliverItem
+lifeGoal.rewardAmount
+lifeGoal.claimed
+lifeGoal.givenup
+lifeGoal.completed
+lifeGoal.lastAnnouncePercentage
+Jim Daily Quest Properties
+The getJimDailyQuest() object contains:
+
+jimDaily.firstItemID
+jimDaily.firstItemCount
+jimDaily.secondItemID
+jimDaily.secondItemCount
+jimDaily.completedPlayers -- Table of user IDs who completed it
+Player Network & Connection
+player:getPing() -- Returns player's ping in milliseconds.
+Player Modifiers & Buffs
+player:getMod(modID) -- Returns player's mod status.
+player:addMod(modID, durationSeconds) -- Adds a mod/buff to the player.
+player:getHomeWorldID() -- Returns player's home world ID.
+player:getOnlineStatus() -- Returns online status.
+player:getGuildID() -- Returns guild ID.
+player:getTransformProfileButtons() -- Returns transform profile buttons.
+player:setCustomAutofarmDelay(ms) -- Sets custom auto-farm delay in milliseconds (0 to reset).
+Auto-Farm
+Set a players auto-farm slots:
+
+player:setSlots(slotAmount) -- Sets the player's auto-farm slots.
+Control the auto-farm tick rate for individual players:
+
+player:setCustomAutofarmDelay(ms)
+Parameters:
+
+ms - Delay in milliseconds (set to 0 to reset to default)
+Example:
+
+-- Set a custom 500ms auto-farm delay for VIP players
+player:setCustomAutofarmDelay(500)
+ 
+-- Reset to default delay
+player:setCustomAutofarmDelay(0)
+ 
+-- Apply on login to make it permanent
+onPlayerLoginCallback(function(player)
+    if player:getSubscription(0) ~= nil then -- If supporter
+        player:setCustomAutofarmDelay(300) -- Faster auto-farm
+    end
+end)
+⚠️
+High CPU Warning
+Setting extremely low values (below 100ms) can cause high CPU usage and may shutdown your server. Use responsibly and test performance impacts. This setting does not persist between logins - apply it in onPlayerLoginCallback for permanent effect.
+
+Player Subscriptions Manager
+Manage player subscriptions with comprehensive type support and modification capabilities.
+
+ℹ️
+Subscription Type Constants
+See Subscription Types for all available subscription type constants (TYPE_SUPPORTER, TYPE_GROWPASS, etc.).
+
+Get Subscription
+local sub = player:getSubscription(1) -- Returns subscription object or nil
+ 
+if sub ~= nil then
+    -- Player has this subscription type
+end
+Subscription Methods
+sub:getType() -- Returns the subscription type ID.
+sub:getExpireTime() -- Returns expiration timestamp (seconds).
+sub:getActivationTime() -- Returns activation timestamp (seconds).
+sub:isPermanent() -- Returns true if subscription is permanent.
+sub:getNextRewardTime() -- Returns next reward timestamp (seconds).
+ 
+-- Modification methods
+sub:setExpireTime(timestamp) -- Set new expiration time (seconds).
+sub:setNextRewardTime(timestamp) -- Set next reward time (seconds).
+Add New Subscription
+local sub = player:addSubscription(type, expire_timestamp_seconds)
+-- If expire_timestamp_seconds is 0, the subscription is permanent
+Example Usage
+-- Check if player is a supporter
+if player:getSubscription(0) ~= nil then
+    player:onConsoleMessage("You are a supporter!")
+end
+ 
+-- Add a 30-day subscription
+local currentTime = os.time()
+local expireTime = currentTime + (30 * 24 * 60 * 60) -- 30 days
+local sub = player:addSubscription(3, expireTime) -- TYPE_MONTH_SUBSCRIPTION
+ 
+-- Modify existing subscription
+local sub = player:getSubscription(4) -- Get GrowPass
+if sub ~= nil then
+    sub:setExpireTime(os.time() + (365 * 24 * 60 * 60)) -- Extend by 1 year
+    
+    -- If player is offline, manually save them
+    if not player:isOnline() then
+        savePlayer(player)
+    end
+end
+ℹ️
+Manual Saving
+When modifying subscriptions for offline players, you must manually save using savePlayer(player) after making changes.
+
+Player Profile & Content
+player:getClassicProfileContent(category, flags)
+Player Dungeons
+player:getDungeonScrolls() -- Returns how many dungeon scrolls the player has.
+player:setDungeonScrolls(number) -- Sets dungeon scrolls (max 255).
+ℹ️
+Dungeon Scrolls
+The maximum number of dungeon scrolls a player can have is 255.
+
+Player Growpass & Progression
+player:addGrowpassPoints(points) -- Adds growpass points that can be spent on rewards.
+Player Block Hit Count Adjustment
+Adjust how many hits it takes to break blocks:
+
+player:adjustBlockHitCount(amount) -- Adjust block break difficulty (-10 to +10).
+player:getAdjustedBlockHitCount() -- Get current adjustment value.
+ℹ️
+Block Hit Count Examples
++1: Makes blocks take more hits to break (amount varies by block)
+-1: Makes blocks easier to break
+-10: Makes all blocks 1-hit to break (very efficient!)
++10: Maximum difficulty increase
+⚠️
+Important Note
+Setting to -10 makes all blocks break in 1 hit. The digger’s spade increases hit count by 1 for non-dirt blocks.
+
+Player Stats Management
+player:setStats(type, amount) -- Sets player statistics.
+Player Account Notes & Moderation
+player:addNote("Some note text") -- Adds an account note (visible in punishment UI).
+player:addMod(GAME_BAN, 60) -- Bans player for 60 seconds (0 = permanent).
+ℹ️
+Account Notes
+Account notes provide a history of previous punishments and system warnings, useful for moderation decisions.
+
+Enhanced Dialog Callbacks
+You can now pass a callback function directly to player:onDialogRequest() to handle responses without using the global dialog callback:
+
+function handleMyGazetteDialogResponse(world, player, data)
+    if data["buttonClicked"] == "test" then
+        player:onConsoleMessage("tada!")
+    end
+end
+ 
+player:onDialogRequest(
+    "set_default_color|`o\n" ..
+    "add_button|test|Test Button|left|\n" ..
+    "end_dialog|my_gazette|||",
+    0, -- delay (optional)
+    handleMyGazetteDialogResponse -- callback (optional)
+)
+✅
+Cleaner Dialog Handling
+This makes dialog handling cleaner and less error-prone by localizing the callback logic.
+
+Tile Object Documentation
+Overview
+The Tile object in GrowSoft represents a single block (tile) in a world.
+It provides access to tile properties, foreground/background items, and data manipulation.
+Most methods are used with the colon operator (tile:getTileID()).
+
+Tile Position
+tile:getPosX() -- Returns the X coordinate of the tile.
+tile:getPosY() -- Returns the Y coordinate of the tile.
+ℹ️
+Coordinate System
+These coordinates represent the tile’s position within the world grid, starting from (0, 0) in the top-left corner.
+
+Tile Structure
+tile:getTileID() -- Returns the foreground item ID of the tile.
+tile:getTileForeground() -- Returns the foreground item ID (same as getTileID).
+tile:getTileBackground() -- Returns the background item ID of the tile.
+Tile Data
+tile:getTileData(property) -- Gets a specific data property from a tile.
+tile:setTileDataInt(property, value) -- Sets a specific integer data property on a tile.
+ℹ️
+Data Interaction
+These functions allow interaction with tile-specific data fields, such as growth state, tree fruit count, or lock ownership. After modifying data using setTileDataInt, call world:updateTile(tile) to refresh visuals.
+
+Tile Item Interaction
+tile:getTileItem() -- Returns the item object associated with the tile's foreground.
+Tile Flags
+Manage tile visual and behavioral flags like rotation, paint colors, and more:
+
+tile:getFlags() -- Returns the tile's current flags as a number.
+tile:setFlags(flags) -- Sets the tile's flags.
+⚠️
+Update Required
+After setting flags, call world:updateTile(tile) to apply visual changes.
+
+Available Flag Constants
+TILE_FLAG_HAS_EXTRA_DATA = bit.lshift(1, 0)
+TILE_FLAG_HAS_PARENT = bit.lshift(1, 1)
+TILE_FLAG_WAS_SPLICED = bit.lshift(1, 2)
+TILE_FLAG_WILL_SPAWN_SEEDS_TOO = bit.lshift(1, 3)
+TILE_FLAG_IS_SEEDLING = bit.lshift(1, 4)
+TILE_FLAG_FLIPPED_X = bit.lshift(1, 5)
+TILE_FLAG_IS_ON = bit.lshift(1, 6)
+TILE_FLAG_IS_OPEN_TO_PUBLIC = bit.lshift(1, 7)
+TILE_FLAG_BG_IS_ON = bit.lshift(1, 8)
+TILE_FLAG_FG_ALT_MODE = bit.lshift(1, 9)
+TILE_FLAG_IS_WET = bit.lshift(1, 10)
+TILE_FLAG_GLUED = bit.lshift(1, 11)
+TILE_FLAG_ON_FIRE = bit.lshift(1, 12)
+TILE_FLAG_PAINTED_RED = bit.lshift(1, 13)
+TILE_FLAG_PAINTED_GREEN = bit.lshift(1, 14)
+TILE_FLAG_PAINTED_BLUE = bit.lshift(1, 15)
+✅
+Bitwise Operations
+Use Lua’s bit library for combining and checking flags with bitwise operations!
+
+Example: Paint Bucket Colors
+local world = getWorld(1)
+local tile = world:getTile(1, 1)
+local tile_flags = tile:getFlags()
+ 
+-- Check if tile is painted red
+if bit.band(tile_flags, TILE_FLAG_PAINTED_RED) ~= 0 then
+    print("Tile is painted red")
+else 
+    -- Add red paint to tile
+    local new_flags = bit.bor(tile_flags, TILE_FLAG_PAINTED_RED)
+    tile:setFlags(new_flags)
+    print("Tile has been painted red")
+    world:updateTile(tile)
+end
+Example: Toggle Tile On/Off
+local flags = tile:getFlags()
+if bit.band(flags, TILE_FLAG_IS_ON) ~= 0 then
+    -- Turn off
+    flags = bit.band(flags, bit.bnot(TILE_FLAG_IS_ON))
+else
+    -- Turn on
+    flags = bit.bor(flags, TILE_FLAG_IS_ON)
+end
+tile:setFlags(flags)
+world:updateTile(tile)
+ℹ️
+Common Use Cases
+Paint Colors: Combine TILE_FLAG_PAINTED_RED, TILE_FLAG_PAINTED_GREEN, TILE_FLAG_PAINTED_BLUE for RGB colors
+On/Off States: Perfect for switches, doors, and interactive blocks
+Visual Effects: Control flipped, wet, fire, and glued states
+
+
+Item Object Documentation
+Overview
+The Item object in GrowSoft provides global and instance-level access to item data, including name, rarity, type, grow time, and reward values.
+Most functions are used with either the global accessor getItem(itemID) or the object method item:getName().
+
+Accessing Item Data
+getItem(itemID) -- Returns the global item data object for a given item ID.
+ℹ️
+Global Item Data
+The getItem() function provides access to server-wide item properties that apply to all instances of that item.
+
+Item Information
+item:getName() -- Returns the item's name.
+item:getRarity() -- Returns the item's rarity.
+item:getPricedRarity() -- Returns numeric rarity based on real-GT prices (0-7, higher = more rare).
+item:getActionType() -- Returns the item's action type (e.g., clothing, seed).
+item:getCategoryType() -- Returns the category type of an item.
+item:getEditableType() -- Returns the editable type of an item.
+item:getNetID() -- Returns the item's net ID.
+Priced Rarity
+The getPricedRarity() method returns a numeric value (0-7) representing how rare an item is based on real Growtopia market prices:
+
+local item = getItem(242) -- World Lock
+local rarity = item:getPricedRarity()
+ 
+-- Rarity scale: 0 = no info, 1-7 = increasing rarity
+-- Higher numbers mean more rare/expensive items
+if rarity >= 5 then
+    print("This is a very rare item!")
+elseif rarity == 0 then
+    print("No rarity information available")
+end
+Rarity Scale:
+
+0 - No information available
+1 - Common
+2 - Uncommon
+3 - Rare
+4 - Very Rare
+5 - Epic
+6 - Legendary
+7 - Mythical
+Growth & Behavior
+item:getGrowTime() -- Returns the item's grow time in seconds.
+item:setGrowTime(seconds) -- Sets the grow time for an item globally.
+item:setActionType(type) -- Sets the action type for an item globally.
+Description & Display
+item:setDescription(text) -- Sets the description for an item globally.
+Item Value & Economy
+item:setPrice(price) -- Sets the price of the item.
+item:isObtainable() -- Returns true if the item is obtainable.
+XP & Gem Rewards
+item:getGems(world, player) -- Returns the number of gems an item would drop, optionally considering player buffs.
+item:getXP(world, player) -- Returns the amount of XP an item would give, optionally considering player buffs.
+ℹ️
+Buff-Aware Calculations
+The getGems() and getXP() functions can consider player buffs when calculating rewards!
+
+Inventory Item Object
+The inventory_item object represents an item stored in a player’s inventory. It is obtained through the function player:getInventoryItems(), which returns a list of all inventory items.
+
+Functions
+inventory_item:getItemID()
+Returns the item ID of the inventory entry.
+
+-- Example:
+local items = player:getInventoryItems()
+for _, item in pairs(items) do
+  local id = item:getItemID()
+  player:onConsoleMessage("Item ID: " .. id)
+end
+inventory_item:getItemCount()
+Returns the quantity of that item in the inventory slot.
+
+-- Example:
+local items = player:getInventoryItems()
+for _, item in pairs(items) do
+  local count = item:getItemCount()
+  player:onTalkBubble(player:getNetID(),"Item Count: " .. count,0)
+end
+Example Usage
+onPlayerEnterWorldCallback(function(world, player)
+  local inventory = player:getInventoryItems()
+ 
+  for _, item in pairs(inventory) do
+    local id = item:getItemID()
+    local count = item:getItemCount()
+ 
+    player:onTalkBubble(player:getNetID(),"You have " .. count .. " of item ID " .. id,0)
+  end
+end)
+ℹ️
+Inventory Management
+Use player:getInventoryItems() to iterate through a player’s entire inventory and check item IDs and quantities.
+
+
+Drop Object
+The drop object represents a dropped item entity in the world. It is obtained through the function world:getDroppedItems(), which returns a list of all active dropped items in the current world.
+
+Functions
+drop:getItemID()
+Returns the item ID of the dropped item. This corresponds to the same ID used in getItem(itemID).
+
+-- Example:
+local drops = world:getDroppedItems()
+for _, drop in pairs(drops) do
+  local id = drop:getItemID()
+  player:onTalkBubble(player:getNetID(),"Dropped Item ID: " .. id,0)
+end
+drop:getItemCount()
+Returns the amount (stack count) of the dropped item.
+
+-- Example:
+local drops = world:getDroppedItems()
+for _, drop in pairs(drops) do
+  local count = drop:getItemCount()
+  player:onTalkBubble(player:getNetID(),"Item Count: " .. count,0)
+end
+drop:getPosX()
+Returns the X pixel position of the dropped item.
+
+local drops = world:getDroppedItems()
+for _, drop in pairs(drops) do
+  local x = drop:getPosX()
+  player:onTalkBubble(player:getNetID(),"Drop X position: " .. x,0)
+end
+drop:getPosY()
+Returns the Y pixel position of the dropped item.
+
+local drops = world:getDroppedItems()
+for _, drop in pairs(drops) do
+  local y = drop:getPosY()
+  player:onTalkBubble(player:getNetID(),"Drop Y position: " .. y,0)
+end
+drop:getUID()
+Returns the unique identifier (UID) of the dropped item. This is useful for tracking or comparing specific dropped entities.
+
+local drops = world:getDroppedItems()
+for _, drop in pairs(drops) do
+  local uid = drop:getUID()
+  player:onTalkBubble(player:getNetID(),"Drop UID: " .. uid,0)
+end
+drop:getFlags()
+Returns the flags assigned to the dropped item, indicating specific item properties such as ownership or pickup restrictions.
+
+local drops = world:getDroppedItems()
+for _, drop in pairs(drops) do
+  local flags = drop:getFlags()
+  player:onTalkBubble(player:getNetID(),"Drop Flags: " .. flags,0)
+end
+Example Usage
+onWorldTick(function(world)
+  local drops = world:getDroppedItems()
+  for _, player in pairs(world:getPlayers()) do 
+    for _, drop in pairs(drops) do
+      player:onTextOverlay(
+        string.format(
+          "Drop UID: %d | ID: %d | Count: %d | Pos: (%d, %d)",
+          drop:getUID(),
+          drop:getItemID(),
+          drop:getItemCount(),
+          drop:getPosX(),
+          drop:getPosY()
+        )
+      )
+    end
+  end
+end)
+ℹ️
+Dropped Item Management
+Each dropped item has a unique UID that persists until the item is picked up or the server restarts. Use this for advanced item tracking systems!
+
+GTPS Cloud Callback Templates
+ℹ️
+About Callbacks
+Callbacks are event handlers that trigger when specific game actions occur. Return true from most callbacks to prevent the default behavior, or false to allow it.
+
+onPlayerCommandCallback(world, player, commandName)
+Includes:
+
+World
+Player
+onPlayerCommandCallback(function(world, player, fullCommand)
+    -- world = World Object
+    -- player = Player Object
+    -- fullCommand = command player trigger
+    -- return false to disable command on situation
+    -- code here
+end)
+onPlayerDialogCallback(world, player, data)
+Includes:
+
+World
+Player
+onPlayerDialogCallback(function(world, player, data)
+    -- world = World Object
+    -- player = Player Object
+    -- data = table
+    -- data["dialog_name"]: string, dialog name
+    -- data["buttonClicked"]: string, button clicked
+    -- return true to prevent default behavior, false to allow
+    -- code here
+end)
+onPlayerConsumableCallback(world, player, tile, clickedPlayer, itemID)
+Includes:
+
+World
+Player
+Tile
+Item
+onPlayerConsumableCallback(function(world, player, tile, clickedPlayer, itemID)
+    -- world = World Object
+    -- player = Player Object
+    -- tile = Tile Object
+    -- clickedPlayer = Player Object (may be nil)
+    -- itemID = number (link to Item Object)
+    -- return true to prevent default use, false to allow
+    -- code here
+end)
+onTileWrenchCallback(world, player, tile)
+Includes:
+
+World
+Player
+Tile
+onTileWrenchCallback(function(world, player, tile)
+    -- world = World Object
+    -- player = Player Object
+    -- tile = Tile Object
+    -- return true to prevent default wrench behavior, false to allow
+    -- code here
+end)
+onPlayerPunchPlayerCallback(player,world,target_player)
+Includes:
+
+World
+Player
+onPlayerPunchPlayerCallback(function(player,world,target_player)
+    -- world = World Object
+    -- player = Player Object 
+    -- target_player = Player Object
+end)
+onPlayerPunchNPCCallback(player,world,target_npc)
+Includes:
+
+World
+Player
+onPlayerPunchNPCCallback(function(player,world,target_npc)
+    -- world = World Object
+    -- player = Player Object 
+    -- target_npc = Player Object
+end)
+onPlayerLoginCallback(player)
+Includes:
+
+Player
+onPlayerLoginCallback(function(player)
+    -- player = Player Object
+    -- code here
+end)
+onTilePlaceCallback(world, player, tile, placingID)
+Includes:
+
+World
+Player
+Tile
+onTilePlaceCallback(function(world, player, tile, placingID)
+    -- world = World Object
+    -- player = Player Object
+    -- tile = Tile Object
+    -- placingID = number
+    -- return true to prevent placement, false to allow
+    -- code here
+end)
+onPlayerTick(player)
+Includes:
+
+Player
+onPlayerTick(function(player)
+    -- player = Player Object
+    -- called every 1000ms per player
+    -- code here
+end)
+⚠️
+Performance Warning
+onPlayerTick runs every second for each player. Keep logic lightweight to avoid performance issues!
+
+onWorldTick(world)
+Includes:
+
+World
+onWorldTick(function(world)
+    -- world = World Object
+    -- called every 100ms per world
+    -- code here
+end)
+⚠️
+Performance Warning
+onWorldTick runs 10 times per second per active world. Optimize your code carefully!
+
+onPlayerFirstTimeLoginCallback(player)
+Includes:
+
+Player
+onPlayerFirstTimeLoginCallback(function(player)
+    -- player = Player Object
+    -- called only on first login
+    -- code here
+end)
+onPlayerEnterWorldCallback(world, player)
+Includes:
+
+World
+Player
+onPlayerEnterWorldCallback(function(world, player)
+    -- world = World Object
+    -- player = Player Object
+    -- code here
+end)
+onPlayerLeaveWorldCallback(world, player)
+Includes:
+
+World
+Player
+onPlayerLeaveWorldCallback(function(world, player)
+    -- world = World Object
+    -- player = Player Object
+    -- code here
+end)
+onTilePunchCallback(world, avatar, tile)
+Includes:
+
+World
+Player
+Tile
+onTilePunchCallback(function(world, avatar, tile)
+    -- world = World Object
+    -- avatar = Player Object
+    -- tile = Tile Object
+    -- return true to prevent breaking, false to allow default
+    -- code here
+end)
+onPlayerActivateTileCallback(world, player, tile)
+Includes:
+
+World
+Player
+Tile
+onPlayerActivateTileCallback(function(world, player, tile)
+    -- world = World Object
+    -- player = Player Object
+    -- tile = Tile Object
+    -- return true to prevent activation, false to allow default
+    -- Triggers when player activates special tiles
+    -- code here
+end)
+ℹ️
+Special Tile Activation
+This callback detects when players step on or activate special tiles such as:
+
+Legendary Orb
+Wolf Totem
+Spirit Board
+And other activatable tiles
+Return true to block the default behavior or false to allow it.
+
+Example:
+
+onPlayerActivateTileCallback(function(world, player, tile)
+    local itemID = tile:getForegroundItemID()
+    
+    if itemID == 5666 then -- Legendary Orb
+        player:onConsoleMessage("You stepped on a Legendary Orb!")
+        -- Return true to prevent default legendary orb behavior
+        return true
+    end
+    
+    return false -- Allow default behavior for other tiles
+end)
+onPlayerDisconnectCallback(player)
+Includes:
+
+Player
+onPlayerDisconnectCallback(function(player)
+    -- player = Player Object
+    -- code here
+end)
+onPlayerDeathCallback(world, player, isRespawn)
+Includes:
+
+World
+Player
+onPlayerDeathCallback(function(world, player, isRespawn)
+    -- world = World Object
+    -- player = Player Object
+    -- isRespawn = boolean
+    -- code here
+end)
+onPlayerDropCallback(world, player, itemID, itemCount)
+Includes:
+
+World
+Player
+Item
+onPlayerDropCallback(function(world, player, itemID, itemCount)
+    -- world = World Object
+    -- player = Player Object
+    -- itemID = number (link to Item Object)
+    -- itemCount = number
+    -- return true to prevent drop, false to allow
+    -- code here
+end)
+onPlayerPickupItemCallback(world, player, itemID, itemCount)
+Includes:
+
+World
+Player
+Item
+onPlayerPickupItemCallback(function(world, player, itemID, itemCount)
+    -- world = World Object
+    -- player = Player Object
+    -- itemID = number
+    -- itemCount = number
+    -- return true to prevent pickup, false to allow
+    -- code here
+end)
+onPlayerEquipClothingCallback(world, player, itemID)
+Includes:
+
+World
+Player
+Item
+onPlayerEquipClothingCallback(function(world, player, itemID)
+    -- world = World Object
+    -- player = Player Object
+    -- itemID = number
+    -- return true to prevent equip, false to allow
+    -- code here
+end)
+onPlayerUnequipClothingCallback(world, player, itemID)
+Includes:
+
+World
+Player
+Item
+onPlayerUnequipClothingCallback(function(world, player, itemID)
+    -- world = World Object
+    -- player = Player Object
+    -- itemID = number
+    -- return true to prevent unequip, false to allow
+    -- code here
+end)
+onPlayerEnterDoorCallback(world, player, targetWorldName, doorID)
+Includes:
+
+World
+Player
+onPlayerEnterDoorCallback(function(world, player, targetWorldName, doorID)
+    -- world = World Object
+    -- player = Player Object
+    -- targetWorldName = string
+    -- doorID = number
+    -- return true to prevent enter, false to allow
+    -- code here
+end)
+onPlayerPlantCallback(world, player, tile)
+Includes:
+
+World
+Player
+Tile
+onPlayerPlantCallback(function(world, player, tile)
+    -- world = World Object
+    -- player = Player Object
+    -- tile = Tile Object
+    -- code here
+end)
+onPlayerHarvestCallback(world, player, tile)
+Includes:
+
+World
+Player
+Tile
+onPlayerHarvestCallback(function(world, player, tile)
+    -- world = World Object
+    -- player = Player Object
+    -- tile = Tile Object
+    -- code here
+end)
+onPlayerCatchFishCallback(world, player, itemID, itemCount)
+Includes:
+
+World
+Player
+Item
+onPlayerCatchFishCallback(function(world, player, itemID, itemCount)
+    -- world = World Object
+    -- player = Player Object
+    -- itemID = number
+    -- itemCount = number
+    -- code here
+end)
+onPlayerCrimeCallback(world, player, itemID, itemCount)
+Includes:
+
+World
+Player
+onPlayerCrimeCallback(function(world, player, itemID, itemCount)
+    -- code here
+end)
+onPlayerSurgeryCallback(world, player, reward_id, reward_count, target_player)
+Includes:
+
+World
+Player
+onPlayerSurgeryCallback(function(world, player, reward_id, reward_count, target_player)
+    -- world = World Object
+    -- player = Player Object (the surgeon)
+    -- reward_id = number (item ID of reward)
+    -- reward_count = number (quantity of reward)
+    -- target_player = Player Object (patient) or nil if surgery was on a Surg-E machine
+    
+    if target_player then
+        print(player:getName() .. " performed surgery on " .. target_player:getName())
+    else
+        print(player:getName() .. " used a Surg-E machine")
+    end
+end)
+ℹ️
+Surgery Callback Update
+The target_player parameter is now included, allowing you to distinguish between player-to-player surgery and Surg-E machine usage!
+
+onPlayerKillCallback(world, player, killedPlayer)
+Includes:
+
+World
+Player
+onPlayerKillCallback(function(world, player, killedPlayer)
+    -- code here
+end)
+onPlayerProviderCallback(world, player, tile, itemID, itemCount)
+onPlayerProviderCallback(function(world, player, tile, itemID, itemCount)
+    -- code here
+end)
+onPlayerHarmonicCallback(world, player, tile, itemID, itemCount)
+onPlayerHarmonicCallback(function(world, player, tile, itemID, itemCount)
+    -- code here
+end)
+onPlayerGeigerCallback(world, player, itemID, itemCount)
+onPlayerGeigerCallback(function(world, player, itemID, itemCount)
+    -- code here
+end)
+onPlayerCatchGhostCallback(world, player, itemID, itemCount)
+onPlayerCatchGhostCallback(function(world, player, itemID, itemCount)
+    -- code here
+end)
+onPlayerXPCallback(world, player, amount)
+onPlayerXPCallback(function(world, player, amount)
+    -- code here
+end)
+onPlayerFirePutOutCallback(world, player, tile)
+onPlayerFirePutOutCallback(function(world, player, tile)
+    -- code here
+end)
+onPlayerEarnGrowtokenCallback(world, player, itemCount)
+onPlayerEarnGrowtokenCallback(function(world, player, itemCount)
+    -- code here
+end)
+onPlayerTrainFishCallback(world, player)
+onPlayerTrainFishCallback(function(world, player)
+    -- called once the player has trained a fish
+    -- code here
+end)
+onPlayerStartopiaCallback(world, player, item_id, item_count)
+Includes:
+
+World
+Player
+onPlayerStartopiaCallback(function(world, player, item_id, item_count)
+    -- world = World Object
+    -- player = Player Object
+    -- item_id = number (item received from startopia)
+    -- item_count = number (quantity received)
+    
+    player:onConsoleMessage("You got " .. item_count .. "x Item ID " .. item_id .. " from Startopia!")
+end)
+onPlayerCookingCallback(world, player, item_id, item_count)
+Includes:
+
+World
+Player
+onPlayerCookingCallback(function(world, player, item_id, item_count)
+    -- world = World Object
+    -- player = Player Object
+    -- item_id = number (cooked item received)
+    -- item_count = number (quantity received)
+    
+    player:onConsoleMessage("You cooked " .. item_count .. "x Item ID " .. item_id .. "!")
+end)
+onPlayerDungeonEntitySlainCallback(world, player, entity_type)
+Includes:
+
+World
+Player
+onPlayerDungeonEntitySlainCallback(function(world, player, entity_type)
+    -- world = World Object
+    -- player = Player Object
+    -- entity_type = number (type of dungeon entity killed)
+    
+    -- Useful for custom dungeon quests
+    player:onConsoleMessage("You defeated a dungeon entity!")
+end)
+onPlayerGemsObtainedCallback(world, player, amount)
+onPlayerGemsObtainedCallback(function(world, player, amount)
+    -- code here
+end)
+
+
+Server Data Structure and Global
+The Server Data API provides various global functions for managing game-wide data, events, store systems, player rankings, and server-level interactions.
+
+Event & Offer Management
+getRequiredEvent() -- Returns the required event.
+getCurrentServerDailyEvent() -- Returns the current server's daily event.
+getServerCurrentEvent() -- Returns the current server's event.
+getIOTMItem() -- Returns the IOTM (Item of the Month) item.
+addDailyOfferPurchased(player:getUserID(), changethis:getItemID()) -- Adds a daily offer purchased entry.
+getRealGTItemsCount() -- Returns the total number of real GT items.
+getEventOffers() -- Returns the list of current event offers.
+getActiveDailyOffers() -- Returns all active daily offers.
+setEvent(event_id) -- Sets the current server event.
+setDailyEvent(event_id) -- Sets the current daily event.
+getEvents() -- Returns a list with all events & extra data (event.id, event.title, event.description, event.message).
+getDailyEvents() -- Returns a list with all daily events (event.id, event.title, event.description - no message field).
+Custom Daily Events:
+
+local eventData = {
+    id = 50,
+    title = "Example event",
+    description = "Example description"
+}
+registerLuaDailyEvent(eventData)
+Custom Event Registration:
+
+registerLuaEvent(eventData) -- Registers a custom server-wide event.
+Economy Management
+Get item counts across the server economy:
+
+getEcoQuantity(item_id) -- Returns total count of item in economy (players + worlds).
+getEcoQuantityPlayers(item_id) -- Returns count of item in player inventories only.
+getEcoQuantityWorlds(item_id) -- Returns count of item in worlds only.
+ℹ️
+Economy Tracking
+These functions help you track item circulation across your entire server, useful for balancing economy and detecting duplication.
+
+Redeem Code System
+Create custom redeem codes with various requirements and rewards:
+
+local redeemData = {
+    redeemCode = "SPECIAL123",
+    obtainGems = 50,
+    obtainCoins = 1000,
+    obtainRole = 2,
+    redeemItems = {
+        { id = 1001, count = 3 },
+        { id = 2002, count = 1 },
+    },
+    maxUses = 5,
+    requireLevel = 10,
+    requireRole = 1,
+    requireGrowID = 1, -- (1 = true, 0 = false)
+    requirePlaytime = 60,
+    requireAccountAge = 7,
+    redeemTitles = {
+        { titleID = 5 },
+        { titleID = 9 },
+    }
+}
+ 
+local result = createRedeemCode(redeemData)
+if result ~= "" then
+    print("Created redeem code:", result)
+end
+✅
+Flexible Reward System
+Redeem codes support gems, coins, items, titles, and roles with granular requirement controls!
+
+Broadcast World Management
+setBroadcastWorld(world_name) -- Sets broadcast world for all online players (/go command).
+Purchase & Store System
+onPurchaseItem(player, item, true/false) -- Fires the item purchase event.
+onPurchaseItemReq(player, itemID) -- Fires the item purchase request event.
+getStoreItems() -- Returns the list of store items.
+Player & World Rankings
+getTopPlayerByBalance() -- Returns the top player based on balance.
+getTopWorldByVisitors() -- Returns the top world based on visitors.
+Lua Module & Playmod System
+registerLuaPlaymod(PLAYMODDATA) -- Registers a Lua-based playmod configuration.
+addMod(MODID, amount) -- Adds a specific playmod modifier.
+reloadScripts() -- Reloads all Lua scripts.
+Data Management
+loadDataFromServer(data) -- Loads data from the server.
+loadData() -- Loads general saved data.
+saveDataToServer(data, data2) -- Saves data to the server.
+onAutoSaveRequest(function()) -- Executes on auto-save event.
+savePlayer(player) -- Manually save player to database (generally not needed).
+saveWorld(world) -- Manually save world to database (generally not needed).
+ℹ️
+Manual Saving
+The server automatically saves player and world data. Manual saves are only needed in special cases, such as when modifying offline player data (e.g., subscriptions) or making critical world changes that need immediate persistence.
+
+Server Information
+getExpireTime() -- Returns the server's expire time.
+getServerName() -- Returns the server name.
+getServerID() -- Returns the server ID.
+getServerPlayers() -- Returns a list of players currently on the server.
+getAllPlayers() -- Get all players (use this over getServerPlayers).
+getServerWorlds() -- Returns all active (loaded in-memory) worlds.
+getNewsBanner() -- Returns the current news banner.
+getNewsBannerDimensions() -- Returns the dimensions of the news banner.
+getTodaysDate() -- Returns today's date.
+getTodaysEvents() -- Returns today's events.
+getCurrentEventDescription() -- Returns the description of the current event.
+getCurrentDailyEventDescription() -- Returns the description of the current daily event.
+getCurrentRoleDayDescription() -- Returns the description of the current role day.
+getServerDefaultPort() -- Returns the server's port number.
+Server Management & Control
+queueRestart(in_seconds, full_restart, message) -- Restarts server after delay.
+-- full_restart: 0 = soft restart, 1 = full restart
+-- message: optional restart message to players
+ 
+deleteAccount(user_id) -- ⚠️ EXPERIMENTAL: Permanently deletes account data.
+deleteWorld(world_id) -- ⚠️ EXPERIMENTAL: Permanently deletes world data.
+❌
+Dangerous Operations
+Warning: Deletion is permanent. Deleted users/worlds show as “ERROR” in ownership data. Always backup before using!
+
+Lua Modules System
+Load other Lua scripts as modules for better code organization:
+
+local Person = require("example_module")
+local me = Person.new("Yuki")
+me:say("Hello!")
+Creating a Module: Add -- MODULE at the start of your module file:
+
+-- MODULE
+ 
+local person = {}
+ 
+function person.new(name)
+    local self = {name = name}
+    function self:say(msg)
+        print(self.name .. " says: " .. msg)
+    end
+    return self
+end
+ 
+return person
+ℹ️
+Module System
+Modules are only loaded when required, not on startup. This keeps your server efficient and your code organized!
+
+File System Operations
+Create, read, and manage files via Lua:
+
+file.read(path) -- Read file contents as string.
+file.write(path, content) -- Write content to file.
+file.exists(path) -- Check if file exists.
+file.delete(path) -- Delete a file.
+ 
+dir.create(path) -- Create a directory.
+dir.exists(path) -- Check if directory exists.
+dir.delete(path) -- Delete a directory.
+Example:
+
+local server_conf = file.read("config/conf.json")
+print(server_conf)
+ 
+file.write("config/random_file.txt", "hi")
+local content = file.read("config/random_file.txt")
+print(content)
+⚠️
+File System Safety
+Be extremely careful with delete operations - you can accidentally delete critical server files!
+
+SQL Database Support
+Use SQLite databases to store custom data:
+
+local db = sqlite.open("test1.db")
+ 
+db:query("CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY, name TEXT)")
+ 
+local ok, last_id = db:query("INSERT INTO users(name) VALUES('Nyaa')")
+if ok then
+    print("Created new user: " .. last_id)
+end
+ 
+local rows = db:query("SELECT * FROM users")
+for i, row in ipairs(rows) do
+    print(i, row.id, row.name)
+end
+ 
+db:close()
+✅
+Persistent Data Storage
+SQLite provides a robust way to store structured data that persists across server restarts!
+
+HTTP Request Handling
+Handle HTTP requests to your server via Lua:
+
+print("HTTP Lua API running on port: " .. getServerDefaultPort())
+ 
+onHTTPRequest(function(req) -- MUST return a response!
+    -- Access original request headers
+    local userAgent = req.headers["User-Agent"]
+    
+    if req.method == "get" and req.path == "/hello" then
+        return {
+            status = 200,
+            body = "Hello back",
+            headers = { ["Content-Type"] = "text/plain" }
+        }
+    end
+ 
+    if req.method == "post" and req.path == "/echo" then
+        return {
+            status = 200,
+            body = "Body: " .. req.body,
+            headers = { ["Content-Type"] = "text/plain" }
+        }
+    end
+ 
+    return {
+        status = 404,
+        body = "Not found",
+        headers = {}
+    }
+end)
+ℹ️
+HTTP API URL Format
+https://api.gtps.cloud/g-api/{server_port}/...
+
+The callback shows the real request IP instead of localhost.
+
+JSON Encoding
+Pretty print JSON data:
+
+json.encode(data) -- Compact encoding
+json.encode(data, 4) -- Pretty print with 4-space indentation
+Discord Integration
+Handle Discord bot events via Lua callbacks and send messages programmatically.
+
+Discord Event Methods
+All Discord events support these common methods:
+
+event:getAuthorID() -- Returns the Discord user ID that invoked the event
+event:getChannelID() -- Returns the Discord channel ID
+event:getCustomID() -- Returns the custom ID (for buttons/forms)
+event:getMessageID() -- Returns the message ID associated with the event
+Slash Command Event Methods:
+
+event:getCommandName() -- Returns the slash command name
+event:getParameter(name) -- Returns the value of a command parameter
+event:thinking() -- Shows "Bot is thinking..." message (use event:thinking(1) for ephemeral)
+event:editOriginalResponse(content, components, flags) -- Edit the original response message
+Bot Ready Callback
+Called when the Discord bot is ready and online. Use this to register global commands:
+
+onDiscordBotReadyCallback(function()
+    print("Discord bot is ready")
+    
+    -- Register global slash commands
+    DiscordBot.globalCommandCreate("punish", "Punish player", {
+        { type="string", name="player_name", description="Player name", required=true }
+    })
+    
+    DiscordBot.globalCommandCreate("status", "Check server status", {})
+end)
+Slash Command Callback
+Handle Discord slash commands:
+
+onDiscordSlashCommandCallback(function(e)
+    local player = e:getPlayer() -- If user has account linked, returns valid GTPS player
+    local commandName = e:getCommandName()
+    local channelID = e:getChannelID()
+    local authorID = e:getAuthorID()
+    
+    print("Received slash command: " .. commandName .. " from " .. authorID)
+    
+    if commandName == "punish" then
+        e:thinking() -- Shows "Bot is thinking..." (use e:thinking(1) for ephemeral)
+        
+        local playerName = e:getParameter("player_name")
+        
+        if playerName == "" then
+            e:editOriginalResponse("Error: You need to enter a player name.")
+            return
+        end
+        
+        local foundPlayers = getPlayerByName(playerName)
+        
+        if #foundPlayers == 0 then
+            e:editOriginalResponse("No player found with name: " .. playerName)
+            return
+        end
+        
+        local targetPlayer = foundPlayers[1]
+        
+        e:editOriginalResponse(
+            "**" .. targetPlayer:getCleanName() .. "** (ID " .. targetPlayer:getUserID() .. ")",
+            { -- Components (buttons) - note the row structure
+                { -- Row 1
+                    {
+                        type = "button",
+                        label = "Ban 60 days",
+                        style = "danger",
+                        emoji = "😭",
+                        id = "ban_usr_" .. targetPlayer:getUserID()
+                    }
+                }
+            }
+        )
+    end
+end)
+Reply Flags
+Use these flags to modify reply message behavior:
+
+ReplyFlags = {
+    CROSSPOSTED = bit.lshift(1, 0),
+    IS_CROSSPOST = bit.lshift(1, 1),
+    SUPRESS_EMBEDS = bit.lshift(1, 2),
+    SOURCE_MESSAGE_DELETED = bit.lshift(1, 3),
+    URGENT = bit.lshift(1, 4),
+    HAS_THREAD = bit.lshift(1, 5),
+    EPHEMERAL = bit.lshift(1, 6),
+    LOADING = bit.lshift(1, 7),
+    THREAD_MENTION_FAILED = bit.lshift(1, 8),
+    SUPRESS_NOTIFICATIONS = bit.lshift(1, 12),
+    IS_VOICE_MESSAGE = bit.lshift(1, 13),
+    HAS_SNAPSHOT = bit.lshift(1, 14),
+    USING_COMPONENTS_V2 = bit.lshift(1, 15)
+}
+Message Create Callback
+onDiscordMessageCreateCallback(function(event)
+    if event:isBot() then return end
+    
+    local content = event:getContent()
+    local channel_id = event:getChannelID() -- String
+    local author_id = event:getAuthorID() -- Discord user ID
+    local mentioned_users = event:getMentionedUsers() -- Array of mentioned user IDs
+    
+    print("Message: " .. content .. " (Channel " .. channel_id .. ")")
+    print("Author ID: " .. author_id)
+    
+    -- Check mentioned users
+    if mentioned_users then
+        for i, user_id in ipairs(mentioned_users) do
+            print("Mentioned user: " .. user_id)
+        end
+    end
+    
+    if content:sub(1, 6) == "-hello" then
+        -- Reply with button, ephemeral flag, and mention the author
+        event:reply(
+            "This is a test message with a button",
+            { -- Components now use row structure
+                { -- Row 1
+                    {
+                        type = "button",
+                        label = "Click me!",
+                        style = "success",
+                        emoji = "🔓",
+                        id = "click_click"
+                    }
+                }
+            },
+            ReplyFlags.EPHEMERAL, -- Make message only visible to author
+            1 -- Mention the replied user (1 = yes, 0 = no)
+        )
+    end
+end)
+DiscordMessageCreateEvent Methods:
+
+event:getContent() -- Get message content
+event:getChannelID() -- Get channel ID (string)
+event:getAuthorID() -- Get author's Discord user ID (string)
+event:getMentionedUsers() -- Get array of mentioned user IDs
+event:isBot() -- Check if message is from a bot
+event:reply(content, components, flags, mention_replied_user)
+Reply Signature:
+
+event:reply(content, components, flags, mention_replied_user)
+-- content: string
+-- components: table (optional)
+-- flags: number (optional, use ReplyFlags)
+-- mention_replied_user: 0 or 1 (optional, default 0)
+Button Click Callback
+onDiscordButtonClickCallback(function(event)
+    local custom_id = event:getCustomID()
+    local channel_id = event:getChannelID()
+    local author_id = event:getAuthorID()
+    
+    if custom_id == "click_click" then
+        event:dialog({
+            id = "random_modal",
+            title = "Hello World",
+            components = {
+                {
+                    type = "text",
+                    label = "Enter some text",
+                    id = "entered_text",
+                    placeholder = "Text",
+                    min = 3,
+                    max = 32,
+                    style = "short"
+                }
+            }
+        })
+    end
+end)
+DiscordButtonClickEvent Methods:
+
+event:getCustomID() -- Get button's custom ID
+event:getChannelID() -- Get channel ID (string)
+event:getAuthorID() -- Get author's Discord user ID (string)
+event:reply(content, components, flags)
+event:dialog(dialogData) -- Show a modal/form
+Reply Signature:
+
+event:reply(content, components, flags)
+-- content: string
+-- components: table (optional)
+-- flags: number (optional, use ReplyFlags)
+Form Submit Callback
+onDiscordFormSubmitCallback(function(event)
+    local custom_id = event:getCustomID()
+    local author_id = event:getAuthorID()
+    
+    if custom_id == "random_modal" then
+        local entered_value = event:getValue("entered_text")
+        
+        -- Send ephemeral response
+        event:reply(
+            "You entered: " .. entered_value,
+            nil,
+            ReplyFlags.EPHEMERAL
+        )
+    end
+end)
+DiscordFormSubmitEvent Methods:
+
+event:getCustomID() -- Get form's custom ID
+event:getValue(fieldID) -- Get value of a form field
+event:getChannelID() -- Get channel ID (string)
+event:getAuthorID() -- Get author's Discord user ID (string)
+event:reply(content, components, flags)
+Reply Signature:
+
+event:reply(content, components, flags)
+-- content: string
+-- components: table (optional)
+-- flags: number (optional, use ReplyFlags)
+Discord Bot Class
+Send messages from your bot without requiring an event trigger:
+
+Message Methods
+DiscordBot.messageCreate(channel_id_string, message, components, flags, type, embeds)
+DiscordBot.directMessageCreate(user_id_string, message, components, flags, type, embeds)
+DiscordBot.messageEdit(message_id_string, channel_id_string, content, components, flags, type)
+DiscordBot.messageDelete(message_id_string, channel_id_string)
+Parameters:
+
+channel_id_string - Discord channel ID (string)
+user_id_string - Discord user ID for DMs (string)
+message_id_string - Discord message ID to edit/delete (string)
+message / content - Message content (string)
+components - Button/component array in row structure (optional, can be nil)
+flags - Message flags (optional, use ReplyFlags)
+type - Message type (usually 0)
+embeds - Embed object (optional, see Embeds section below)
+Slash Command Methods
+DiscordBot.globalCommandCreate(name, description, parameters)
+Parameters:
+
+name - Command name (string)
+description - Command description (string)
+parameters - Array of parameter definitions (see example above)
+Guild Member Methods
+DiscordBot.guildMemberSetNickname(guild_id, user_id, nick)
+DiscordBot.guildMemberAddRole(guild_id, user_id, role_id)
+DiscordBot.guildMemberRemoveRole(guild_id, user_id, role_id)
+Parameters:
+
+guild_id - Discord server/guild ID (string)
+user_id - Discord user ID (string)
+role_id - Discord role ID (string)
+nick - New nickname (string)
+Examples:
+
+-- Send a message to a specific channel when player logs in
+onPlayerLoginCallback(function(player)
+    DiscordBot.messageCreate(
+        "1400135437183483980",
+        player:getName() .. " has joined the server!",
+        nil,
+        0,
+        0
+    )
+end)
+ 
+-- Send a direct message to a specific user
+DiscordBot.directMessageCreate(
+    "936325029354942475",
+    "Hello! Your verification code is: 12345",
+    nil,
+    0,
+    0
+)
+ 
+-- Send a message with buttons (row structure)
+DiscordBot.messageCreate(
+    "1400135437183483980",
+    "Click the button below to claim your reward!",
+    { -- Components now use row structure
+        { -- Row 1
+            {
+                type = "button",
+                label = "Claim Reward",
+                style = "success",
+                emoji = "🎁",
+                id = "claim_reward_btn"
+            },
+            {
+                type = "button",
+                label = "View Info",
+                style = "primary",
+                emoji = "ℹ️",
+                id = "info_btn"
+            }
+        },
+        { -- Row 2
+            {
+                type = "button",
+                label = "Cancel",
+                style = "danger",
+                emoji = "❌",
+                id = "cancel_btn"
+            }
+        }
+    },
+    0,
+    0
+)
+ 
+-- Edit a message
+DiscordBot.messageEdit(
+    "1234567890123456789", -- message_id
+    "1400135437183483980", -- channel_id
+    "This message has been edited!",
+    nil, -- no components
+    0,
+    0
+)
+ 
+-- Delete a message
+DiscordBot.messageDelete(
+    "1234567890123456789", -- message_id
+    "1400135437183483980"  -- channel_id
+)
+ 
+-- Send ephemeral notification when player deposits
+onPlayerLoginCallback(function(player)
+    local discordID = player:getDiscordID()
+    if discordID and discordID ~= "" then
+        DiscordBot.directMessageCreate(
+            discordID,
+            "Welcome back, " .. player:getName() .. "!",
+            nil,
+            ReplyFlags.EPHEMERAL,
+            0
+        )
+    end
+end)
+Component Rows
+Important: Components now support rows. The old flat component format is no longer supported!
+
+components = {
+    { -- Row 1
+        { type = "button", label = "Button 1", style = "primary", id = "btn1" },
+        { type = "button", label = "Button 2", style = "success", id = "btn2" }
+    },
+    { -- Row 2
+        { type = "button", label = "Button 3", style = "danger", id = "btn3" }
+    }
+}
+Embeds
+Embeds are rich message cards that can be added to messages. Embeds are the last parameter for message methods:
+
+DiscordBot.messageCreate(
+    "1400135437183483980", -- channel_id
+    "", -- message content (can be empty when using embeds)
+    { -- components (buttons)
+        { -- Row 1
+            {
+                type = "button",
+                label = "Verify Account",
+                style = "success",
+                emoji = "🔒",
+                id = "verify_btn"
+            },
+            {
+                type = "button",
+                label = "Sync Roles",
+                style = "primary",
+                emoji = "📊",
+                id = "sync_btn"
+            }
+        },
+        { -- Row 2
+            {
+                type = "button",
+                label = "Change Password",
+                style = "danger",
+                emoji = "🔑",
+                id = "password_btn"
+            }
+        }
+    },
+    0, -- flags
+    0, -- type
+    { -- embeds
+        title = "GTPS Account Menu",
+        description = "Manage your account settings & change password if you forgot your password.",
+        color = 5763719, -- Decimal color value
+        author = {
+            name = "My Server",
+            icon = "https://cdn-icons-png.flaticon.com/512/3150/3150115.png"
+        },
+        fields = {
+            { name = "Top Players", value = "user1\nuser2\nuser3" },
+            { name = "Server Status", value = "Online" }
+        }
+    }
+)
+Embed Fields:
+
+title - Embed title (string)
+description - Embed description (string)
+color - Embed color as decimal number (use online converter for hex to decimal)
+author - Author object with name and optional icon (URL)
+fields - Array of field objects with name and value
+footer - Footer object with text and optional icon (URL)
+thumbnail - Thumbnail object with url
+image - Image object with url
+timestamp - ISO 8601 timestamp string
+url - URL that title links to
+Guild Member Management
+-- Set nickname
+DiscordBot.guildMemberSetNickname(
+    "936325029354942475", -- guild_id
+    "123456789012345678", -- user_id
+    "NewNickname"
+)
+ 
+-- Add role
+DiscordBot.guildMemberAddRole(
+    "936325029354942475", -- guild_id
+    "123456789012345678", -- user_id
+    "987654321098765432"  -- role_id
+)
+ 
+-- Remove role
+DiscordBot.guildMemberRemoveRole(
+    "936325029354942475", -- guild_id
+    "123456789012345678", -- user_id
+    "987654321098765432"  -- role_id
+)
+ℹ️
+Important Notes
+Usually set type to 0. Components must use the new row structure, and embeds are optional.
+
+✅
+Discord Bot Integration
+Create interactive Discord bots with buttons, modals, forms, slash commands, and rich embeds directly from Lua! Send messages proactively without waiting for events.
+
+World Menu Management
+addWorldMenuWorld(worldID, displayName, color, priority) -- Adds a world to the world menu.
+removeWorldMenuWorld(worldID) -- Removes a world from the world menu.
+hideWorldMenuDefaultSpecialWorlds(0/1) -- Hides or shows default special worlds (1 = hide, 0 = show).
+Server Persistence (Key-Based)
+loadDataFromServer(key) -- Loads a Lua table using a key from the server.
+saveDataToServer(key, dataTable) -- Saves a Lua table to the server using a specific key.
+loadStringFromServer(key) -- Loads a string value from the server.
+saveStringToServer(key, value) -- Saves a string value to the server.
+UI & Event Registration
+registerLuaEvent(eventData) -- Registers a custom server-wide event.
+addSidebarButton(buttonJson) -- Adds a button to the player's sidebar UI using a JSON definition.
+addSocialPortalButton(buttonDef, callback) -- Adds a button to the social portal with an assigned callback.
+
+
+HTTP & JSON Utilities
+HTTP Requests
+⚠️
+Coroutine Required
+All HTTP requests must be performed inside a coroutine to avoid blocking the server.
+
+http.get(url, headers)
+Performs an HTTP GET request to the specified url. headers is an optional table of HTTP headers. Returns the response body and status.
+
+http.post(url, headers, postData)
+Performs an HTTP POST request to the specified url. headers is an optional table of HTTP headers. postData is the string or table of data to send in the body of the request. Returns the response body and status.
+
+ℹ️
+HTTP Usage
+Perfect for integrating with external APIs, webhooks, or fetching data from remote services!
+
+JSON Utilities
+json.encode(dataTable)
+Encodes a Lua table into a JSON string.
+
+json.decode(jsonString)
+Decodes a JSON string into a Lua table. Returns nil if the JSON is invalid.
+
+ℹ️
+JSON Parsing
+Use JSON utilities to communicate with web APIs and store structured configuration data.
+
+System / OS Utilities
+❌
+Dangerous Operations
+WARNING: These functions interact with the server’s operating system or runtime environment.
+If you do not fully understand their effects, do not use them — misuse can cause data loss, security issues, or crash the server.
+
+All functions below are accessed via Lua’s os library (e.g. os.time()). Use with extreme caution.
+
+Available Functions
+os.execute(command)
+Run an operating system command. Returns command status/output depending on the runtime.
+
+❌
+Extremely Dangerous
+May execute arbitrary shell commands. Never use with user input!
+
+os.time()
+Returns the current time as a number (seconds since the epoch). Can be used for timestamps or time comparisons.
+
+os.clock()
+Returns CPU time used by the program (in seconds). Useful for profiling or measuring execution time.
+
+os.date(format, time?)
+Formats a time value into a date string. If time is omitted, uses current time. format follows Lua os.date formatting rules (e.g. "%Y-%m-%d %H:%M:%S").
+
+os.getenv(varname)
+Gets the value of an environment variable named varname. May return nil if the variable is not set.
+
+⚠️
+Security Risk
+Be careful exposing environment variables - they may contain sensitive credentials or API keys!
+
+os.remove(filename)
+Deletes the file at filename. Permanent — use only when you are certain the file should be removed.
+
+os.rename(oldname, newname)
+Rename or move a file from oldname to newname. Will fail if destination exists or permissions are insufficient.
+
+os.setlocale(locale, category)
+Sets the program locale. locale is a locale string (e.g. "en_US.UTF-8"). category is optional (e.g. "all", "numeric"). Behavior depends on system locales.
+
+os.exit(code?)
+Immediately terminates the Lua state/process. Optional numeric code specifies the exit status.
+
+❌
+Server Termination
+Extremely dangerous on shared servers — will stop the server process if allowed. Never use in production!
+
+
+onDialogRequest String Syntax
+The onDialogRequest callback uses a custom string syntax to design and control the dialog interface. Each dialog string can contain multiple UI and formatting commands separated by newline characters (\n).
+
+Basic Commands
+set_default_color|Color
+set_border_color|r,g,b,a|
+set_bg_color|r,g,b,a|
+set_custom_spacing|x:value;y:value|
+add_custom_break|
+start_custom_tabs|
+end_custom_tabs|
+disable_resize|
+reset_placement_x|
+UI Elements
+add_item_picker|name|message|placeholder|
+add_player_info|name|level|exp|expRequired|
+add_checkbox|name|message|checked|
+add_friend_image_label_button|name|label|texture_path|size|texture_x|texture_y|
+add_smalltext|message|
+add_button_with_icon|big/small|label|flags|iconID|hoverNumber|
+add_label_with_icon|size|message|alignment|iconID|
+add_text_input|name|message|defaultInput|length|
+add_spacer|size|
+add_textbox|message|
+add_quick_exit|
+Advanced Commands
+embed_data|embed|data|
+add_progress_bar|name|size|text|current|max|color|
+add_image_button|name|imagePath|flags|open|label|
+add_tab_button|name|label|iconPath|x|y|
+add_banner|imagePath|x|y|
+add_big_banner|imagePath|x|y|text|
+Additional Commands
+add_searchable_item_list|data|listType:iconGrid;resultLimit:[amount]|searchFixedName|
+add_dual_layer_icon_label|size|message|alignment|iconID|background|foreground|size|toggle|
+add_seed_color_icons|itemId|
+add_label_with_icon_button|size|message|alignment|iconID|buttonName|
+add_button_with_icon|btnName|text|option|itemID|unkVal|
+add_button_with_icon|btnName|progress|itemID|
+add_button_with_icon|btnName|underText|itemID|
+add_button_with_icon|btnName|itemID|
+add_label|size|message|alignment|
+add_button_with_icon|name|text|staticBlueFrame[is_count_label][no_padding_x]|itemID|left|
+add_small_font_button|name|button|noflags|0|0|
+add_button|name|button|noflags|0|0|
+add_button|name|button|off|0|0|
+add_small_font_button|name|button|off|0|0|
+add_custom_button|name|option|
+add_custom_label|option1|option2|
+add_custom_spacer|x:value|
+add_custom_textbox|text|size:value|
+add_achieve_button|achName|achToGet|achID|unk|
+add_community_button|button|btnName|noflags|0|0|
+add_cmmnty_ft_wrld_bttn|worldName|ownerName|worldName|
+add_cmmnty_wotd_bttn|top|worldName|ownerName|imagePath|x|y|worldName|
+community_hub_type|hubType|
+enable_tabs|enable|
+add_tab_button|btn|name|iconPath|x|y|
+add_banner|imagePath|x|y|
+add_big_banner|imagePath|x|y|text|
+Examples
+Example 1 — Simple Dialog
+onPlayerLoginCallback(function(player)
+  local dialog = ""
+  dialog = dialog ..
+    "set_default_color|`w`\n" ..
+    "add_label|big|Welcome to GrowSoft|left|\n" ..
+    "add_textbox|Choose an option below:|\n" ..
+    "add_button|btn_start|Start|noflags|0|0|\n" ..
+    "add_quick_exit|\n"
+  player:onDialogRequest(dialog)
+end)
+Example 2 — Using Icons and Progress
+onPlayerLoginCallback(function(player)
+  local dialog = ""
+  dialog = dialog ..
+    "set_bg_color|0,0,0,200|\n" ..
+    "add_label_with_icon|big|Collect Gems|left|242|\n" ..
+    "add_progress_bar|gems|big|Your Progress|50|100|blue|\n" ..
+    "add_button_with_icon|btn_claim|Claim|noflags|112|0|\n"
+  player:onDialogRequest(dialog)
+end)
+Example 3 — Item List with Search
+onPlayerLoginCallback(function(player)
+  local dialog = ""
+  dialog = dialog ..
+    "add_textbox|Search your favorite items below:|\n" ..
+    "add_searchable_item_list|data|listType:iconGrid;resultLimit:12|searchFixedName|\n" ..
+    "add_quick_exit|\n"
+  player:onDialogRequest(dialog)
+end)
+ℹ️
+Dialog System
+The dialog system supports a wide variety of UI elements including buttons, text inputs, progress bars, item pickers, and more. Combine commands with \n separators to build rich interfaces!
+
+Playmod IDs
+Last Updated: Playmod ID test up to -1600, positive IDs partially checked
+
+This documentation covers both negative Playmod IDs (negative effects/buffs) and positive IDs (cosmetic/effect variants).
+
+Negative Playmod IDs (Effects & Debuffs)
+ID	Name
+0	Duct Tape
+-1	Ninja
+-9	Ghost
+-10	Silence
+-13	Egged
+-15	Broadcast CD
+-17	Soaked
+-18	Medusa (Turn Rock)
+-19	Winter Crown Red
+-20	Winter Green
+-23	Extra Chance GHC
+-24	Spotlight
+-25	Radiation
+-26	Locks Restrict
+-27	Shrinking
+-28	Giantastic
+-30	Blueberry
+-31	Block Place
+-32	Block Break
+-33	Ghost Mind
+-35	Superbreak
+-36	Superbreak CD
+-37	More Gems 30%
+-38	More Gems CD
+-39	SDB CD
+-43	Name C CD
+-44	Recov Surg CD
+-45	Malpractice CD
+-46	Steady Hand
+-47	Skill Spice
+-48	More XP from Surg
+-49	Lupus
+-50	Chaos Inf
+-51	Fatty Liv
+-52	Moldy Guts
+-53	Ecto B
+-54	Brainworm
+-55	Broken Heart
+-56	Chicken Feet
+-57	Grumbleteeth
+-58	Gems Cut
+-59	Torn Punch
+-65	More Gems 20%
+-66	More Gems 30% Golden Luck
+-67	More Gems 30% & 1 Hit
+-68	Easter Basket CD
+-70	Mine Coin CD
+-75	Ban
+-76	Ninja 2
+-78	Sprite Eff Yellow
+-79	Sprite Eff Blue
+-80	Sprite Eff Green
+-81	Frozen
+-83	Time Skip CD
+-84	Coffee
+-87	Tomato
+-88	Extra XP for All 25%
+-89	Energy Ball 1
+-90	Energy Ball 2
+-91	Energy Ball 3
+-92	Energy Ball 4
+-93	Cursed
+-94	10% Chance Gems Break
+-97	Autofarm in Front
+-98	Autofarm Magplant
+-99	Spam
+-100	Auto Pull Join
+-101	Auto Plant
+-102	Auto Fishing
+-103	Antibounce
+-104	Cheat Mod Fly
+-105	Super Speed
+-106	Gravity
+-107	Fast Drop
+-108	Fast Trash
+-109	No Gem Drop
+-110	Spikeproof
+-111	Crole Active
+-112	No Particle
+-113	Lock Autofarm
+-114	G-Virus
+-115	G-Virus Immune
+-500	Ninja Warp
+-501	Charged Rayman
+-502	Access /Ghost
+-503	Ghost Immune
+-1000	Chat CD
+-1100	Green Beer
+Positive Playmod IDs (Cosmetic & Effect Variants)
+ID	Name	Notes
+1	Stinky	
+2	Frozen	
+96	Fist of Fury	
+98	Enhance Digging	
+138	Bast Block Further	
+156	Double Jump	
+160	High Jump	
+240	Cheerful Giver	
+250	Asbestos Boot	
+274	Freeze	
+290	Ninja Stealth	
+362	Double Jump	
+366	Bast Block Further Cupid	
+440	Dragonborn	
+472	Armed and Dangerous	
+496	Speedy	
+504	Bunnyesque	
+592	Speedy	
+678	Double Jump	
+692	Iron Mask Silence	
+734	Enhance Digging	
+736	Double Jump	
+760	Speedy	
+766	Speedy	
+800	Otherworldly	
+802, 804, 806, 808, 812	Fist of Fury	Multiple IDs
+818, 820	Double Jump	Multiple IDs
+844	Swim Faster Walk Slower	
+898	Tractor	
+900	Dragonborn Small	
+910	Frankenpunch	
+930	Death to Block Punch DMG	
+1012	Speedy	
+1016	Armed and Dangerous	
+1018	Speedy	
+1140	High Jump	
+1166	Double Jump	
+1170	Transylvanian Accent	
+1176	Speedy	
+1178	Speedy	
+1204	Feye	
+1206	Double Jump	
+1216	Mark of Growganoth	Like Noface
+1250	Frankenpunch	
+1272, 1274, 1320	Speedy	Multiple IDs
+1330	Fist of Fury	
+1378	Dragonborn	
+1438	Enhanced Digging	
+1440	Space Commander	
+1444	Icy Flesh	
+1460	Double Jump	
+1464	Cupid Fire Power	
+1484	Black Lightning	
+1496	Speedy	
+1512	Rainbows	
+1542	Fishy	
+1550	Double Jump Bubble Wing	
+1574	Double Jump	
+1576	Dragonborn Happenin’	
+1582	Speedy	
+1648	Rainbow	
+Item Categories
+ID	Category
+0	All Items (without unbreakable items)
+2	Permanent Item
+4	Special Items (unbreakable items)
+5	Icon
+6	Special Clothes
+7	Valhowla Treasure
+8	Colored Items Type
+16	Public
+32	Modded Items
+34	Foreground Animated
+40	Heroic Boots
+64	Holiday
+66	Weather (Holiday)
+72	Gummy Bear
+96	Holiday
+128	Untradable
+130	Beta
+132	Autopickup
+133	Beta
+134	Reward Block
+160	???
+164	Beta
+Action Types
+ID	Type
+0	Fist
+1	Wrench
+2	Door
+3	Lock
+4	Gems
+5	Treasure/Gacha
+6	Spike/Deathly Block
+7	Bouncy (Jump)
+8	Consumable
+9	Entrance
+10	Sign
+11	Animated/Sound Block
+12	Sound/Music Block (Jammer)
+13	Main Door
+14	Non-solid Foreground (No Collision/Platform)
+15	Unbreakable Item (Bedrock etc.)
+16	Lava
+17	Solid Foreground
+18	Non-solid Background
+19	Seed
+20	All Clothes
+21	Animated Foreground
+22	Animated Background (When Walk Onto)
+23	Animated Background (When Punched)
+24	Bouncy (Pinball)
+25	Spike V2
+26	Portal
+27	Checkpoint
+28	Music Note
+29	Sliding Block
+31	Gate (Open Close)
+32	Chest (Open Close)
+33	Mailbox
+34	Public Board
+35	Piñata
+36	Dice/Roshambo
+37	Component Item
+38	Provider
+39	Combiner
+40	Achievement Block
+41	Weather
+42	Scoreboard
+43	Sungate
+44	Profile
+45	Deadly Block (When Active)
+46	Heart Monitor
+47	Donation Box
+49	Mannequin
+50	CCTV
+51	Bunny Egg
+52	Game Block
+53	Game Generator
+54	Xenonite Crystal
+55	Booth
+56	Crystal
+57	Crime
+58	Compactor/Grinder
+59	Spotlight
+60	Push Block (Wind)
+61	Display Block
+62	Vending Machine
+63	Fish Tank Port
+64	Fish/Lobster
+65	Solar Collector
+66	Forge
+67	Giving Tree
+68	Giving Tree Stump
+69	Steam Block V1
+70	Steam Vent
+71	Steam Organ
+72	Silkworm
+73	Sewing Machine
+74	Country Flag
+75	Lobster Trap
+76	Painting Easel
+77	Battle Cage
+78	Pet Battle NPC
+79	Steam Engine
+80	Lock-Bot
+81	Weather Machine V2
+82	Spirit Storage Unit
+83	Display Shelf
+84	VIP Entrance
+85	Challenge Timer
+86	Challenge Flag
+87	Fish Mount
+88	Portrait
+89	Weather Machine V3
+90	Fossil Rock
+91	Fossil Prep Station
+92	DNA Processor
+93	Howler/Trickster
+94	Valhowla Treasure
+95	Chemsynth Processor
+96	Chemsynth Tank
+97	Storage Box
+98	Oven
+99	Audio Gear
+100	Geiger Charger
+101	ADV Begin
+102	Tomb Robber
+103	Balloon O Matic
+104-106	Balloon Entrance
+107	Ancestral
+108	Bouncy V2
+109	Training Port
+110	Ice Crust/Uranium
+111	Collect Machine
+112	Magplant Remote
+113	Bot (Spike, Flame, Shock, Shooter)
+114	Bot Command
+115	Lucky Token
+116	Growscan
+117	Power Node
+118	Spirit Board
+119	World Architect
+120	Starship Uses
+122	Miscellaneous
+123	Tesseract Man
+124	Heart of Gaia
+125	Techno-Organic
+126	Storm Cloud
+127	Animated Foreground (While Standing On)
+128	Mud Block (Low Jump + Slow)
+129	Bountiful Root
+130	Safe Vault
+131	Counting Cloud
+132	Explosive (When Punched)
+134	Infinity Weather
+135	Ghost Block
+136	Acid
+138	Arm Guy
+140	Pine Guzzler
+141	Kranken Block
+142	Friend Entrance
+144	Conveyor Belt
+145	Climbing Side
+Editable Types
+ID	Type
+0	(None)
+1	Flipped
+2	Editable
+3	Editable
+4	Seedless
+5	(None)
+6	(None)
+9	ATM
+10	World Lock-Limited
+11	World Lock-Limited
+12	Ultra Trophy 3001
+14	Lock
+20-23	Editable
+28-31	Editable
+36	Editable
+52	Editable
+64-66	Editable
+74	Editable
+
+
+Punch IDs
+ID	Name
+0	Punch
+1	Cyclopean Visor
+2	Heart Bow
+3	Tommy Gun
+4	Elvish Longbow
+5	Saw-off Shotgun
+6	Dragon Hand
+7	Reanimator Remote
+8	Death Ray
+9	Six-shooter
+10	Focused Eyes
+11	Ice Dragon Hand
+12	Pet Laser
+13	Atomic Shadow Scythe
+14	Pet Leprechaun
+15	Battle Trout
+16	Fiesta Dragon
+17	Squirt Gun
+18	Keytar
+19	Flamethrower
+20	Legendbot -009
+21	Dragon of Legend
+22	Zeus’s Lightning Bolt
+23	Violet Protodrake Leash
+24	Ring of Force
+25	Ice Calf Leash
+26	Magnifying Glass Leash
+27	Cursed Rod
+28	Ecto Flamethrower
+29	Carrot Sword
+30	Claw Glove
+31	Unicorn Bracelet
+32	Black Crystal Dragon
+33	Mighty Snow Rod
+34	Teeny Tank
+35	Crystal Glaive
+36	Heavenly Scythe
+37	Heartbreaker Hammer
+38	Diamond Dragon
+39	Burning Eyes
+40	Diamond Horns
+41	Marshmallow Basket
+42	Flame Scythe
+43	Legendary Katana
+44	Electric Bow
+45	Pineapple Launcher
+46	Demonic Arm
+47	The Gungnir
+48	Pineapples
+49	Poseidon’s Trident
+50	Wizard Staff
+51	BLYoshi’s Free Dirt
+52	Football
+53	Tenis Ball
+54	Baseball
+55	Basketball
+56	Green Flame
+57	Fire Hose
+58	Soul Orb
+59	Strawberry Slime
+60	Axe of Winter
+61	Snowman
+62	Green T-Shirt Launcher
+63	Black T-Shirt Launcher
+64	Party Blaster
+65	Serpent Staff
+66	Spring Bouquet
+67	Lollipop
+68	Toy Lock-Bot
+69	Neutron Gun
+70	Claw Scratch
+71	Solsascarf
+72	Skull Launcher
+73	AK-8087
+74	Fiesta Hand
+75	Diamond Horn
+76	Adventurer’s Whip
+77	Burning Hands
+78	Balloon Launcher
+79	(UNKNOWN)
+80	Rayman’s Fist
